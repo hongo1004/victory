@@ -1,0 +1,605 @@
+c:\Users\A\Documents\trae_projects\victory\
+├── index.html      ← 网页主文件（部署用）
+└── schema.sql      ← Supabase 建表脚本（在 Supabase 控制台跑一次）<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>省考备考工作台</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1c2333; --sub:#7a8399;
+    --brand:#3b5bdb; --brand-soft:#e8edff; --good:#2f9e6e; --warn:#e8a13c; --bad:#d6455b;
+    --line:#e6e9f2; --radius:14px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  body{background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; font-size:15px; padding-bottom:70px;}
+  h1{font-size:18px;}
+  .topbar{position:sticky; top:0; z-index:20; background:linear-gradient(135deg,#3b5bdb,#5b7cfa); color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between;}
+  .topbar .cd{background:rgba(255,255,255,.18); border-radius:20px; padding:4px 12px; font-size:13px;}
+  main{padding:12px; max-width:720px; margin:0 auto;}
+  .card{background:var(--card); border-radius:var(--radius); padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(20,30,60,.06);}
+  .card h2{font-size:15px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between;}
+  .card h2 .tag{font-size:12px; font-weight:normal; color:var(--sub);}
+  .muted{color:var(--sub); font-size:13px;}
+  label{display:block; font-size:13px; color:var(--sub); margin:8px 0 4px;}
+  input,select,textarea{width:100%; padding:10px; border:1px solid var(--line); border-radius:10px; font-size:15px; background:#fbfcff; color:var(--ink);}
+  textarea{min-height:64px; resize:vertical;}
+  .row{display:flex; gap:8px;}
+  .row>*{flex:1;}
+  button{border:none; border-radius:10px; padding:11px 14px; font-size:15px; background:var(--brand); color:#fff; cursor:pointer;}
+  button.ghost{background:var(--brand-soft); color:var(--brand);}
+  button.mini{padding:6px 10px; font-size:13px; border-radius:8px;}
+  button.good{background:var(--good);} button.warn{background:var(--warn);} button.bad{background:var(--bad);}
+  button.block{width:100%; margin-top:10px;}
+  .list-item{border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:8px;}
+  .list-item .t{font-weight:600;}
+  .chip{display:inline-block; font-size:12px; padding:2px 8px; border-radius:10px; background:var(--brand-soft); color:var(--brand); margin-right:6px;}
+  .chip.g{background:#e2f4ec; color:var(--good);} .chip.o{background:#fdf0dc; color:var(--warn);} .chip.r{background:#fbe6e9; color:var(--bad);}
+  .bar{height:8px; border-radius:4px; background:var(--line); overflow:hidden; margin:4px 0 8px;}
+  .bar>i{display:block; height:100%; background:var(--brand); border-radius:4px;}
+  nav{position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); display:flex; z-index:30;}
+  nav button{flex:1; background:none; color:var(--sub); padding:8px 0 10px; font-size:11px; border-radius:0;}
+  nav button.on{color:var(--brand); font-weight:600;}
+  nav button .ico{display:block; font-size:19px; margin-bottom:2px;}
+  .tab{display:none;} .tab.on{display:block;}
+  .setup{max-width:420px; margin:40px auto; padding:0 16px;}
+  img.wq{width:100%; border-radius:10px; margin-top:6px;}
+  .toast{position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:rgba(20,26,40,.9); color:#fff; padding:9px 16px; border-radius:20px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:99;}
+  .toast.show{opacity:1;}
+  canvas{width:100%;}
+  .kv{display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed var(--line); font-size:14px;}
+  .kv:last-child{border-bottom:none;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1 id="appTitle">省考备考工作台</h1>
+  <span class="cd" id="cdChip">--</span>
+</div>
+
+<div id="app" style="display:none">
+  <main>
+    <section class="tab on" id="tab-home"></section>
+    <section class="tab" id="tab-study"></section>
+    <section class="tab" id="tab-wrong"></section>
+    <section class="tab" id="tab-mock"></section>
+    <section class="tab" id="tab-me"></section>
+  </main>
+  <nav>
+    <button class="on" data-tab="home"><span class="ico">🏠</span>工作台</button>
+    <button data-tab="study"><span class="ico">📚</span>学习</button>
+    <button data-tab="wrong"><span class="ico">📝</span>错题本</button>
+    <button data-tab="mock"><span class="ico">📈</span>模考</button>
+    <button data-tab="me"><span class="ico">⚙️</span>设置</button>
+  </nav>
+</div>
+
+<div id="setup" class="setup"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const INTERVALS = [1, 2, 4, 7, 15, 30];
+const SUBJECTS = ['行测', '申论'];
+const SECTIONS = ['言语理解','判断推理','图形推理','数量关系','资料分析','政治常识','申论小题','大作文'];
+const BASE_WEIGHT = {'言语理解':5,'判断推理':5,'图形推理':8,'数量关系':10,'资料分析':7,'政治常识':8,'申论小题':8,'大作文':6};
+
+const ME = '11111111-1111-1111-1111-111111111111';
+let cfg = null;
+try { cfg = JSON.parse(localStorage.getItem('sb_cfg') || 'null'); } catch(e){ cfg = null; }
+let sb = null;
+let settings = { exam_date: '2027-03-15', target_xingce: 75, target_shenlun: 70 };
+let dueList = [], kps = [], logs = [], wrongs = [], mocks = [];
+let wrongFilter = 'all';
+
+const $ = id => document.getElementById(id);
+function todayStr(offset=0){
+  const d = new Date(); d.setDate(d.getDate()+offset);
+  return d.toISOString().slice(0,10);
+}
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function renderSetup(){
+  $('app').style.display = 'none';
+  $('setup').style.display = 'block';
+  $('setup').innerHTML = `
+    <div class="card">
+      <h2>接入你的 Supabase</h2>
+      <p class="muted">在 Supabase 控制台 -> Project Settings -> API 中找到 URL 和 anon public key，仅保存在本机浏览器。</p>
+      <label>Project URL</label>
+      <input id="cfgUrl" placeholder="https://xxxx.supabase.co" value="${cfg?cfg.url:''}">
+      <label>anon public key</label>
+      <input id="cfgKey" placeholder="eyJhbGci..." style="font-size:12px">
+      <button class="block" onclick="saveCfg()">保存并进入工作台</button>
+    </div>`;
+}
+
+function saveCfg(){
+  const url = $('cfgUrl').value.trim();
+  const key = $('cfgKey').value.trim();
+  if(!url || !key){ toast('请填写完整'); return; }
+  cfg = { url, key };
+  localStorage.setItem('sb_cfg', JSON.stringify(cfg));
+  initClient();
+}
+
+function initClient(){
+  sb = supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } });
+  enterApp();
+}
+
+async function enterApp(){
+  $('setup').style.display = 'none';
+  $('app').style.display = 'block';
+  try { await loadAll(); }
+  catch(e){ toast('数据加载失败：'+(e.message||e)); }
+}
+
+async function loadAll(){
+  const { data: s } = await sb.from('user_settings').select('*').eq('user_id', ME).maybeSingle();
+  if(s){ settings = s; }
+  else {
+    await sb.from('user_settings').insert({ user_id: ME, exam_date: '2027-03-15', target_xingce: 75, target_shenlun: 70 });
+  }
+  const today = todayStr();
+  const [kpRes, logRes, wqRes, mkRes] = await Promise.all([
+    sb.from('knowledge_points').select('*').neq('status','mastered').order('next_review',{ascending:true}),
+    sb.from('study_logs').select('*').order('log_date',{ascending:false}).limit(100),
+    sb.from('wrong_questions').select('*').order('created_at',{ascending:false}),
+    sb.from('mock_exams').select('*').order('exam_date',{ascending:true}),
+  ]);
+  kps = kpRes.data || [];
+  logs = logRes.data || [];
+  wrongs = wqRes.data || [];
+  mocks = mkRes.data || [];
+  dueList = kps.filter(k => k.next_review && k.next_review <= today);
+  refreshSignedUrls();
+  renderAll();
+}
+
+async function refreshSignedUrls(){
+  const paths = wrongs.filter(w=>w.image_path).map(w=>w.image_path);
+  if(!paths.length) return;
+  const { data } = await sb.storage.from('wrong-questions').createSignedUrls(paths, 3600);
+  wrongs.forEach(w=>{
+    if(!w.image_path) return;
+    const hit = (data||[]).find(u=>u.path === w.image_path);
+    w.image_url = hit ? hit.signedUrl : '';
+  });
+}
+
+function daysLeft(){
+  const exam = new Date(settings.exam_date + 'T00:00:00');
+  const now = new Date(todayStr() + 'T00:00:00');
+  return Math.round((exam - now) / 86400000);
+}
+
+function renderAll(){
+  $('cdChip').textContent = `距笔试 ${daysLeft()} 天`;
+  renderHome(); renderStudy(); renderWrong(); renderMock(); renderMe();
+}
+
+function renderHome(){
+  const el = $('tab-home');
+  const dl = daysLeft();
+  const weakBox = dueList.length
+    ? dueList.map(k=>`
+      <div class="list-item">
+        <div class="t">${k.title} <span class="chip">${k.section}</span></div>
+        <div class="muted">第 ${k.review_count+1} 次复习 · 计划日期 ${k.next_review}</div>
+        <div class="row" style="margin-top:8px">
+          <button class="mini good" onclick="reviewAction('${k.id}','easy')">记得住</button>
+          <button class="mini warn" onclick="reviewAction('${k.id}','hard')">有点模糊</button>
+          <button class="mini bad" onclick="reviewAction('${k.id}','again')">忘了</button>
+        </div>
+      </div>`).join('')
+    : '<p class="muted">今天没有到期的复习，去「学习」页录入新知识点吧。</p>';
+
+  const weekHours = {};
+  for(let i=6;i>=0;i--){ weekHours[todayStr(-i)] = 0; }
+  logs.filter(l=>weekHours[l.log_date]!==undefined).forEach(l=>{ weekHours[l.log_date] += Number(l.hours)||0; });
+  const maxH = Math.max(1, ...Object.values(weekHours));
+  const weekBars = Object.entries(weekHours).map(([d,h])=>`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+      <span style="width:42px;font-size:12px;color:var(--sub)">${d.slice(5)}</span>
+      <div class="bar" style="flex:1;margin:0"><i style="width:${(h/maxH*100).toFixed(0)}%"></i></div>
+      <span style="width:36px;font-size:12px;text-align:right">${h.toFixed(1)}h</span>
+    </div>`).join('');
+
+  el.innerHTML = `
+    <div class="card" style="text-align:center;background:linear-gradient(135deg,#3b5bdb,#5b7cfa);color:#fff">
+      <div style="font-size:13px;opacity:.85">2027 福建省考 · 倒计时</div>
+      <div style="font-size:44px;font-weight:700;line-height:1.2">${dl}<span style="font-size:16px"> 天</span></div>
+      <div style="font-size:12px;opacity:.85">目标：行测 ${settings.target_xingce} 分 · 申论 ${settings.target_shenlun} 分</div>
+    </div>
+
+    <div class="card">
+      <h2>今日艾宾浩斯复习 <span class="tag">${dueList.length} 项待复习</span></h2>
+      ${weakBox}
+    </div>
+
+    <div class="card">
+      <h2>快速记录今天的学习</h2>
+      <label>日期</label><input type="date" id="fLogDate" value="${todayStr()}">
+      <label>模块</label>
+      <select id="fLogSection">${SECTIONS.map(s=>`<option>${s}</option>`).join('')}</select>
+      <label>学了什么（内容）</label><input id="fLogContent" placeholder="如：资料分析-速算技巧">
+      <div class="row">
+        <div><label>时长(小时)</label><input id="fLogHours" type="number" step="0.5" min="0" value="1"></div>
+        <div><label>正确率(%)</label><input id="fLogAcc" type="number" min="0" max="100" placeholder="可选"></div>
+      </div>
+      <button class="block" onclick="submitLog()">保存记录</button>
+    </div>
+
+    <div class="card">
+      <h2>本周学习时长 <span class="tag">近7天</span></h2>
+      ${weekBars}
+    </div>
+
+    <div class="card">
+      <h2>动态学习建议</h2>
+      ${renderAdvice()}
+    </div>`;
+}
+
+function sectionAccuracy(){
+  const map = {};
+  const cutoff = todayStr(-30);
+  logs.filter(l=>l.accuracy!=null && l.log_date>=cutoff).forEach(l=>{
+    if(!map[l.section]) map[l.section] = { sum:0, n:0 };
+    map[l.section].sum += Number(l.accuracy); map[l.section].n++;
+  });
+  const out = {};
+  Object.keys(map).forEach(k=>{ out[k] = +(map[k].sum/map[k].n).toFixed(1); });
+  return out;
+}
+
+function renderAdvice(){
+  const acc = sectionAccuracy();
+  const weights = SECTIONS.map(s=>{
+    const base = BASE_WEIGHT[s] || 5;
+    const data = acc[s]!=null ? (100 - acc[s]) / 10 : 0;
+    return { s, w: Math.max(base, data) };
+  });
+  const totalW = weights.reduce((a,b)=>a+b.w, 0);
+  const dayMin = 180;
+  const rows = weights.sort((a,b)=>b.w-a.w).map(o=>{
+    const min = Math.round(dayMin * o.w / totalW);
+    const accTxt = acc[o.s]!=null ? ` · 近30天正确率 ${acc[o.s]}%` : ' · 暂无数据(按初始薄弱度)';
+    return `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <span>${o.s}${accTxt}</span><span style="color:var(--brand);font-weight:600">${min}分钟/天</span>
+        </div>
+        <div class="bar"><i style="width:${(o.w/totalW*100).toFixed(0)}%"></i></div>
+      </div>`;
+  }).join('');
+  const xc = mocks.filter(m=>m.subject==='行测').pop();
+  const sl = mocks.filter(m=>m.subject==='申论').pop();
+  const gap = `
+    <p class="muted" style="margin-top:6px">
+      ${xc ? `行测最近 ${xc.total_score} 分，距目标 ${(settings.target_xingce-xc.total_score).toFixed(1)} 分；` : '还没有行测模考成绩，建议尽快完成首次模考；'}
+      ${sl ? `申论最近 ${sl.total_score} 分，距目标 ${(settings.target_shenlun-sl.total_score).toFixed(1)} 分。` : '还没有申论模考成绩。'}
+      ${dueList.length ? `今日还有 <b style="color:var(--bad)">${dueList.length}</b> 项到期复习，优先清完。` : ''}
+    </p>`;
+  return rows + gap;
+}
+
+async function submitLog(){
+  const row = {
+    user_id: ME,
+    log_date: $('fLogDate').value,
+    section: $('fLogSection').value,
+    content: $('fLogContent').value.trim(),
+    hours: Number($('fLogHours').value)||0,
+    accuracy: $('fLogAcc').value==='' ? null : Number($('fLogAcc').value),
+  };
+  const { error } = await sb.from('study_logs').insert(row);
+  if(error){ toast(error.message); return; }
+  toast('已保存');
+  await loadAll();
+}
+
+async function reviewAction(id, verdict){
+  const k = kps.find(x=>x.id===id);
+  if(!k) return;
+  let nextIdx = k.interval_index;
+  let nextDate = todayStr();
+  if(verdict === 'easy'){
+    nextIdx = k.interval_index + 1;
+    if(nextIdx >= INTERVALS.length){
+      await sb.from('knowledge_points').update({ status:'mastered', next_review:null, review_count:k.review_count+1, interval_index:nextIdx }).eq('id',id);
+      toast('已掌握，移出复习队列');
+      await loadAll(); return;
+    }
+    nextDate = todayStr(INTERVALS[nextIdx]);
+  } else if(verdict === 'hard'){
+    nextDate = todayStr(INTERVALS[k.interval_index]);
+  } else {
+    nextIdx = 0;
+    nextDate = todayStr(INTERVALS[0]);
+  }
+  await sb.from('knowledge_points').update({
+    interval_index: nextIdx, next_review: nextDate, review_count: k.review_count + 1,
+  }).eq('id',id);
+  toast(verdict==='easy' ? '进入下一复习周期' : verdict==='hard' ? '保持原周期' : '重置为1天后复习');
+  await loadAll();
+}
+
+function renderStudy(){
+  const el = $('tab-study');
+  const acc = sectionAccuracy();
+  const accRows = SECTIONS.map(s=>`
+    <div class="kv"><span>${s}</span><span>${acc[s]!=null ? acc[s]+'%' : '暂无数据'}</span></div>`).join('');
+  const kpRows = kps.map(k=>`
+    <div class="list-item">
+      <div class="t">${k.title} <span class="chip">${k.section}</span></div>
+      <div class="muted">学于 ${k.learned_on} · 已复习 ${k.review_count} 次 · ${k.next_review ? '下次 '+k.next_review : '已掌握'}</div>
+    </div>`).join('') || '<p class="muted">还没有录入知识点，在下方添加，系统会自动按艾宾浩斯曲线排复习。</p>';
+  const logRows = logs.slice(0,15).map(l=>`
+    <div class="list-item">
+      <div class="t">${l.content || l.section} <span class="chip">${l.section}</span></div>
+      <div class="muted">${l.log_date} · ${Number(l.hours)} 小时${l.accuracy!=null ? ' · 正确率 '+l.accuracy+'%' : ''}</div>
+    </div>`).join('');
+  el.innerHTML = `
+    <div class="card">
+      <h2>录入新知识点</h2>
+      <label>模块</label>
+      <select id="fKpSection">${SECTIONS.map(s=>`<option>${s}</option>`).join('')}</select>
+      <label>知识点名称</label><input id="fKpTitle" placeholder="如：翻译推理-逆否命题">
+      <button class="block" onclick="submitKp()">加入复习队列</button>
+      <p class="muted" style="margin-top:6px">将按 1天 → 2天 → 4天 → 7天 → 15天 → 30天 自动排期。</p>
+    </div>
+    <div class="card">
+      <h2>各模块正确率 <span class="tag">近30天</span></h2>
+      ${accRows}
+    </div>
+    <div class="card">
+      <h2>复习中队列 <span class="tag">${kps.length} 项</span></h2>
+      ${kpRows}
+    </div>
+    <div class="card">
+      <h2>最近学习记录</h2>
+      ${logRows}
+    </div>`;
+}
+
+async function submitKp(){
+  const title = $('fKpTitle').value.trim();
+  if(!title){ toast('请填写知识点名称'); return; }
+  const row = {
+    user_id: ME, section: $('fKpSection').value, title,
+    learned_on: todayStr(), interval_index: 0, next_review: todayStr(INTERVALS[0]),
+  };
+  const { error } = await sb.from('knowledge_points').insert(row);
+  if(error){ toast(error.message); return; }
+  toast('已加入队列，明天将提醒复习');
+  await loadAll();
+}
+
+function renderWrong(){
+  const el = $('tab-wrong');
+  const list = wrongFilter==='all' ? wrongs : wrongs.filter(w=>w.section===wrongFilter);
+  const chips = ['all', ...SECTIONS].map(s=>
+    `<button class="mini ${wrongFilter===s?'':'ghost'}" style="margin:0 6px 6px 0" onclick="setWrongFilter('${s}')">${s==='all'?'全部':s}</button>`).join('');
+  const rows = list.map(w=>`
+    <div class="list-item">
+      <div class="t">${w.subject} · ${w.section}
+        <span class="chip ${w.status==='open'?'r':w.status==='mastering'?'o':'g'}">${w.status==='open'?'待攻克':w.status==='mastering'?'巩固中':'已掌握'}</span>
+      </div>
+      ${w.stem ? `<p style="margin:6px 0">${w.stem}</p>` : ''}
+      ${w.image_path && w.image_url ? `<img class="wq" src="${w.image_url}">` : ''}
+      ${w.analysis ? `<p class="muted" style="margin-top:6px">错因：${w.analysis}</p>` : ''}
+      <div class="row" style="margin-top:8px">
+        <button class="mini ghost" onclick="cycleWrong('${w.id}')">切换状态</button>
+        <button class="mini bad" onclick="delWrong('${w.id}')">删除</button>
+      </div>
+    </div>`).join('') || '<p class="muted">还没有错题，拍下题目照片上传吧。</p>';
+  el.innerHTML = `
+    <div class="card">
+      <h2>上传错题</h2>
+      <div class="row">
+        <div><label>科目</label><select id="fWqSubject">${SUBJECTS.map(s=>`<option>${s}</option>`).join('')}</select></div>
+        <div><label>模块</label><select id="fWqSection">${SECTIONS.map(s=>`<option>${s}</option>`).join('')}</select></div>
+      </div>
+      <label>题目内容（可选）</label><textarea id="fWqStem" placeholder="选择题干文字/选项"></textarea>
+      <label>题目照片（可选）</label><input id="fWqImg" type="file" accept="image/*">
+      <label>错因 / 解析（可选）</label><textarea id="fWqAnalysis" placeholder="为什么错、正确思路"></textarea>
+      <button class="block" onclick="submitWrong()">保存错题</button>
+    </div>
+    <div class="card">
+      <h2>错题本 <span class="tag">${list.length} 题</span></h2>
+      <div>${chips}</div>
+      ${rows}
+    </div>`;
+}
+
+function setWrongFilter(s){ wrongFilter = s; renderWrong(); }
+
+async function submitWrong(){
+  const file = $('fWqImg').files[0];
+  const row = {
+    user_id: ME,
+    subject: $('fWqSubject').value,
+    section: $('fWqSection').value,
+    stem: $('fWqStem').value.trim(),
+    analysis: $('fWqAnalysis').value.trim(),
+    image_path: null,
+  };
+  if(file){
+    const path = `${ME}/${Date.now()}_${file.name.replace(/[^\w.\u4e00-\u9fa5]/g,'')}`;
+    const up = await sb.storage.from('wrong-questions').upload(path, file, { upsert: false });
+    if(up.error){ toast('图片上传失败：'+up.error.message); return; }
+    row.image_path = path;
+  }
+  const { error } = await sb.from('wrong_questions').insert(row);
+  if(error){ toast(error.message); return; }
+  toast('已收入错题本');
+  await loadAll();
+}
+
+async function cycleWrong(id){
+  const w = wrongs.find(x=>x.id===id);
+  const next = w.status==='open' ? 'mastering' : w.status==='mastering' ? 'mastered' : 'open';
+  await sb.from('wrong_questions').update({ status: next }).eq('id',id);
+  await loadAll();
+}
+
+async function delWrong(id){
+  const w = wrongs.find(x=>x.id===id);
+  if(w.image_path){ await sb.storage.from('wrong-questions').remove([w.image_path]); }
+  await sb.from('wrong_questions').delete().eq('id',id);
+  await loadAll();
+}
+
+function renderMock(){
+  const el = $('tab-mock');
+  const rows = [...mocks].reverse().map(m=>`
+    <div class="list-item">
+      <div class="t">${m.subject} <span class="chip ${m.subject==='行测'?'':'g'}">${m.total_score} 分</span></div>
+      <div class="muted">${m.exam_date}${m.note ? ' · '+m.note : ''}</div>
+    </div>`).join('') || '<p class="muted">还没有模考记录，录入后会自动生成趋势图。</p>';
+  el.innerHTML = `
+    <div class="card">
+      <h2>录入模考成绩</h2>
+      <label>日期</label><input type="date" id="fMkDate" value="${todayStr()}">
+      <div class="row">
+        <div><label>科目</label>
+          <select id="fMkSubject" onchange="toggleSectionScores()">${SUBJECTS.map(s=>`<option>${s}</option>`).join('')}</select></div>
+        <div><label>总分</label><input id="fMkTotal" type="number" step="0.5" min="0" max="150"></div>
+      </div>
+      <div id="xcScores" style="display:none">
+        <label>各模块得分（可选，满分按100计）</label>
+        <div class="row" style="flex-wrap:wrap">
+          ${['言语理解','判断推理','数量关系','资料分析','政治常识'].map(s=>`<div style="flex:1 0 30%"><label style="font-size:11px">${s}</label><input class="mk-sub" data-s="${s}" type="number" min="0" max="100" style="padding:8px"></div>`).join('')}
+        </div>
+      </div>
+      <label>备注（可选）</label><input id="fMkNote" placeholder="如：粉笔2026福建卷">
+      <button class="block" onclick="submitMock()">保存成绩</button>
+    </div>
+    <div class="card">
+      <h2>分数趋势 <span class="tag">目标线：行测 ${settings.target_xingce} / 申论 ${settings.target_shenlun}</span></h2>
+      <canvas id="mockChart" height="200"></canvas>
+    </div>
+    <div class="card"><h2>历史成绩</h2>${rows}</div>`;
+  drawMockChart();
+}
+
+function toggleSectionScores(){
+  $('xcScores').style.display = $('fMkSubject').value==='行测' ? 'block' : 'none';
+}
+
+async function submitMock(){
+  const row = {
+    user_id: ME,
+    exam_date: $('fMkDate').value,
+    subject: $('fMkSubject').value,
+    total_score: Number($('fMkTotal').value),
+    note: $('fMkNote').value.trim(),
+    section_scores: null,
+  };
+  if(!row.total_score){ toast('请填写总分'); return; }
+  if(row.subject === '行测'){
+    const ss = {};
+    document.querySelectorAll('.mk-sub').forEach(i=>{ if(i.value!=='') ss[i.dataset.s] = Number(i.value); });
+    row.section_scores = Object.keys(ss).length ? ss : null;
+  }
+  const { error } = await sb.from('mock_exams').insert(row);
+  if(error){ toast(error.message); return; }
+  toast('已保存');
+  await loadAll();
+}
+
+function drawMockChart(){
+  const c = $('mockChart');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width = c.clientWidth * 2, H = c.height * 2;
+  ctx.scale(1,1); ctx.clearRect(0,0,W,H);
+  const pad = 40;
+  const xc = mocks.filter(m=>m.subject==='行测');
+  const sl = mocks.filter(m=>m.subject==='申论');
+  const all = [...xc, ...sl];
+  ctx.font = '20px sans-serif';
+  if(!all.length){ ctx.fillStyle='#7a8399'; ctx.fillText('暂无数据', W/2-60, H/2); return; }
+  const yMax = 100, yMin = 40;
+  const y = v => pad + (1 - (v - yMin) / (yMax - yMin)) * (H - pad*2);
+  const dates = [...new Set(all.map(m=>m.exam_date))].sort();
+  const x = i => pad + (dates.length===1 ? (W-pad*2)/2 : i/(dates.length-1)*(W-pad*2));
+  ctx.strokeStyle = '#e6e9f2'; ctx.lineWidth = 2;
+  for(let v=40; v<=100; v+=10){
+    ctx.beginPath(); ctx.moveTo(pad, y(v)); ctx.lineTo(W-pad, y(v)); ctx.stroke();
+    ctx.fillStyle = '#7a8399'; ctx.fillText(v, 6, y(v)+6);
+  }
+  const drawLine = (arr, color, target) => {
+    ctx.setLineDash([8,6]);
+    ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(pad, y(target)); ctx.lineTo(W-pad, y(target)); ctx.stroke();
+    ctx.setLineDash([]);
+    if(!arr.length) return;
+    ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath();
+    arr.forEach((m,i)=>{ const px = x(dates.indexOf(m.exam_date)); const py = y(m.total_score); i?ctx.lineTo(px,py):ctx.moveTo(px,py); });
+    ctx.stroke();
+    arr.forEach(m=>{ ctx.fillStyle=color; ctx.beginPath(); ctx.arc(x(dates.indexOf(m.exam_date)), y(m.total_score), 6, 0, 7); ctx.fill(); });
+  };
+  drawLine(xc, '#3b5bdb', settings.target_xingce);
+  drawLine(sl, '#2f9e6e', settings.target_shenlun);
+}
+
+function renderMe(){
+  const el = $('tab-me');
+  el.innerHTML = `
+    <div class="card">
+      <h2>考试与目标</h2>
+      <label>笔试日期</label><input type="date" id="fSetExam" value="${settings.exam_date}">
+      <div class="row">
+        <div><label>行测目标</label><input id="fSetXc" type="number" value="${settings.target_xingce}"></div>
+        <div><label>申论目标</label><input id="fSetSl" type="number" value="${settings.target_shenlun}"></div>
+      </div>
+      <button class="block" onclick="saveSettings()">保存设置</button>
+    </div>
+    <div class="card">
+      <h2>数据连接</h2>
+      <div class="kv"><span>模式</span><span style="font-size:12px">免登录 · 个人空间</span></div>
+      <div class="kv"><span>Supabase</span><span style="font-size:12px">已连接</span></div>
+      <button class="block ghost" onclick="clearCfg()">修改 Supabase 配置</button>
+    </div>`;
+}
+
+function clearCfg(){
+  localStorage.removeItem('sb_cfg');
+  location.reload();
+}
+
+async function saveSettings(){
+  const row = {
+    exam_date: $('fSetExam').value,
+    target_xingce: Number($('fSetXc').value)||75,
+    target_shenlun: Number($('fSetSl').value)||70,
+    updated_at: new Date().toISOString(),
+  };
+  await sb.from('user_settings').update(row).eq('user_id', ME);
+  settings = { ...settings, ...row };
+  toast('已保存');
+  renderAll();
+}
+
+document.querySelectorAll('nav button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+    b.classList.add('on');
+    $('tab-'+b.dataset.tab).classList.add('on');
+    if(b.dataset.tab==='mock') drawMockChart();
+  });
+});
+
+if(cfg){ initClient(); } else { renderSetup(); }
+</script>
+</body>
+</html>

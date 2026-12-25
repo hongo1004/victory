@@ -1,6 +1,4 @@
-c:\Users\A\Documents\trae_projects\victory\
-├── index.html      ← 网页主文件（部署用）
-└── schema.sql      ← Supabase 建表脚本（在 Supabase 控制台跑一次）<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -100,6 +98,12 @@ function todayStr(offset=0){
   const d = new Date(); d.setDate(d.getDate()+offset);
   return d.toISOString().slice(0,10);
 }
+function weekStartStr(){
+  const d = new Date();
+  const dow = (d.getDay()+6)%7;
+  d.setDate(d.getDate()-dow);
+  return d.toISOString().slice(0,10);
+}
 function toast(msg){
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove('show'), 1800);
@@ -185,9 +189,45 @@ function renderAll(){
   renderHome(); renderStudy(); renderWrong(); renderMock(); renderMe();
 }
 
+function taskProgress(){
+  const today = todayStr();
+  const ws = weekStartStr();
+  const qToday = logs.filter(l=>l.log_date===today).reduce((a,l)=>a+(Number(l.question_count)||0),0);
+  const xtWeek = logs.filter(l=>l.section==='申论小题' && l.log_date>=ws).reduce((a,l)=>a+(Number(l.question_count)||0),0);
+  const zwWeek = logs.filter(l=>l.section==='大作文' && l.log_date>=ws).length;
+  return { qToday, xtWeek, zwWeek };
+}
+
 function renderHome(){
   const el = $('tab-home');
   const dl = daysLeft();
+  const { qToday, xtWeek, zwWeek } = taskProgress();
+  const qPct = Math.min(100, qToday);
+  const taskCard = `
+    <div class="card">
+      <h2>今日任务打卡 <span class="tag">每日/每周</span></h2>
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:14px">
+          <span>行测刷题</span>
+          <b style="color:${qToday>=100?'var(--good)':'var(--ink)'}">${qToday} / 100 道${qToday>=100?' ✓':''}</b>
+        </div>
+        <div class="bar"><i style="width:${qPct}%;background:${qToday>=100?'var(--good)':'var(--brand)'}"></i></div>
+      </div>
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:14px">
+          <span>本周申论小题</span>
+          <b style="color:${xtWeek>=10?'var(--good)':'var(--ink)'}">${xtWeek} / 10 道${xtWeek>=10?' ✓':''}</b>
+        </div>
+        <div class="bar"><i style="width:${Math.min(100,xtWeek*10)}%;background:${xtWeek>=10?'var(--good)':'var(--warn)'}"></i></div>
+      </div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:14px">
+          <span>本周大作文</span>
+          <b style="color:${zwWeek>=1?'var(--good)':'var(--ink)'}">${zwWeek} / 1 篇${zwWeek>=1?' ✓':''}</b>
+        </div>
+        <div class="bar"><i style="width:${zwWeek>=1?100:0}%;background:${zwWeek>=1?'var(--good)':'var(--warn)'}"></i></div>
+      </div>
+    </div>`;
   const weakBox = dueList.length
     ? dueList.map(k=>`
       <div class="list-item">
@@ -219,6 +259,8 @@ function renderHome(){
       <div style="font-size:12px;opacity:.85">目标：行测 ${settings.target_xingce} 分 · 申论 ${settings.target_shenlun} 分</div>
     </div>
 
+    ${taskCard}
+
     <div class="card">
       <h2>今日艾宾浩斯复习 <span class="tag">${dueList.length} 项待复习</span></h2>
       ${weakBox}
@@ -234,6 +276,7 @@ function renderHome(){
         <div><label>时长(小时)</label><input id="fLogHours" type="number" step="0.5" min="0" value="1"></div>
         <div><label>正确率(%)</label><input id="fLogAcc" type="number" min="0" max="100" placeholder="可选"></div>
       </div>
+      <label>做题数量（道）</label><input id="fLogCount" type="number" min="0" placeholder="行测填数量，申论小题填数量，大作文填1">
       <button class="block" onclick="submitLog()">保存记录</button>
     </div>
 
@@ -299,6 +342,7 @@ async function submitLog(){
     content: $('fLogContent').value.trim(),
     hours: Number($('fLogHours').value)||0,
     accuracy: $('fLogAcc').value==='' ? null : Number($('fLogAcc').value),
+    question_count: Number($('fLogCount').value)||0,
   };
   const { error } = await sb.from('study_logs').insert(row);
   if(error){ toast(error.message); return; }
@@ -345,7 +389,7 @@ function renderStudy(){
   const logRows = logs.slice(0,15).map(l=>`
     <div class="list-item">
       <div class="t">${l.content || l.section} <span class="chip">${l.section}</span></div>
-      <div class="muted">${l.log_date} · ${Number(l.hours)} 小时${l.accuracy!=null ? ' · 正确率 '+l.accuracy+'%' : ''}</div>
+      <div class="muted">${l.log_date} · ${Number(l.hours)} 小时${Number(l.question_count)>0 ? ' · '+Number(l.question_count)+' 道' : ''}${l.accuracy!=null ? ' · 正确率 '+l.accuracy+'%' : ''}</div>
     </div>`).join('');
   el.innerHTML = `
     <div class="card">

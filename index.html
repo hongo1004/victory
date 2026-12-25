@@ -7,48 +7,73 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
   :root{
-    --bg:#f4f6fb; --card:#ffffff; --ink:#1c2333; --sub:#7a8399;
-    --brand:#3b5bdb; --brand-soft:#e8edff; --good:#2f9e6e; --warn:#e8a13c; --bad:#d6455b;
-    --line:#e6e9f2; --radius:14px;
+    --bg:#f2f4fa; --card:#ffffff; --ink:#1a2233; --sub:#7d869e;
+    --brand:#3b5bdb; --brand-2:#6a8bff; --brand-soft:#e9efff;
+    --good:#22a06b; --good-soft:#e3f5ec; --warn:#e8a13c; --warn-soft:#fdf1de;
+    --bad:#d6455b; --bad-soft:#fce6ea;
+    --line:#e8ebf3; --radius:16px;
+    --shadow:0 2px 10px rgba(30,45,90,.07), 0 1px 3px rgba(30,45,90,.05);
   }
   *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; font-size:15px; padding-bottom:70px;}
+  body{background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; font-size:15px; padding-bottom:72px;}
   h1{font-size:18px;}
-  .topbar{position:sticky; top:0; z-index:20; background:linear-gradient(135deg,#3b5bdb,#5b7cfa); color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between;}
-  .topbar .cd{background:rgba(255,255,255,.18); border-radius:20px; padding:4px 12px; font-size:13px;}
-  main{padding:12px; max-width:720px; margin:0 auto;}
-  .card{background:var(--card); border-radius:var(--radius); padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(20,30,60,.06);}
-  .card h2{font-size:15px; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between;}
-  .card h2 .tag{font-size:12px; font-weight:normal; color:var(--sub);}
-  .muted{color:var(--sub); font-size:13px;}
-  label{display:block; font-size:13px; color:var(--sub); margin:8px 0 4px;}
-  input,select,textarea{width:100%; padding:10px; border:1px solid var(--line); border-radius:10px; font-size:15px; background:#fbfcff; color:var(--ink);}
+  .topbar{position:sticky; top:0; z-index:20; background:linear-gradient(135deg,#2f4bd0,#5b7cfa); color:#fff; padding:14px 16px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 12px rgba(47,75,208,.25);}
+  .topbar .cd{background:rgba(255,255,255,.2); border-radius:20px; padding:5px 13px; font-size:13px; font-weight:600; backdrop-filter:blur(4px);}
+  main{padding:14px 14px 0; max-width:720px; margin:0 auto;}
+  .card{background:var(--card); border-radius:var(--radius); padding:16px; margin-bottom:14px; box-shadow:var(--shadow);}
+  .card h2{font-size:15px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; font-weight:700;}
+  .card h2 .tag{font-size:12px; font-weight:500; color:var(--sub); background:var(--bg); padding:3px 9px; border-radius:10px;}
+  .muted{color:var(--sub); font-size:13px; line-height:1.5;}
+  label{display:block; font-size:12.5px; color:var(--sub); margin:9px 0 4px; font-weight:500;}
+  input,select,textarea{width:100%; padding:11px; border:1.5px solid var(--line); border-radius:11px; font-size:15px; background:#fafbff; color:var(--ink); transition:border .15s;}
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--brand-2); background:#fff;}
   textarea{min-height:64px; resize:vertical;}
   .row{display:flex; gap:8px;}
-  .row>*{flex:1;}
-  button{border:none; border-radius:10px; padding:11px 14px; font-size:15px; background:var(--brand); color:#fff; cursor:pointer;}
-  button.ghost{background:var(--brand-soft); color:var(--brand);}
-  button.mini{padding:6px 10px; font-size:13px; border-radius:8px;}
-  button.good{background:var(--good);} button.warn{background:var(--warn);} button.bad{background:var(--bad);}
-  button.block{width:100%; margin-top:10px;}
-  .list-item{border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:8px;}
-  .list-item .t{font-weight:600;}
-  .chip{display:inline-block; font-size:12px; padding:2px 8px; border-radius:10px; background:var(--brand-soft); color:var(--brand); margin-right:6px;}
-  .chip.g{background:#e2f4ec; color:var(--good);} .chip.o{background:#fdf0dc; color:var(--warn);} .chip.r{background:#fbe6e9; color:var(--bad);}
-  .bar{height:8px; border-radius:4px; background:var(--line); overflow:hidden; margin:4px 0 8px;}
-  .bar>i{display:block; height:100%; background:var(--brand); border-radius:4px;}
-  nav{position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--line); display:flex; z-index:30;}
-  nav button{flex:1; background:none; color:var(--sub); padding:8px 0 10px; font-size:11px; border-radius:0;}
-  nav button.on{color:var(--brand); font-weight:600;}
-  nav button .ico{display:block; font-size:19px; margin-bottom:2px;}
+  .row>*{flex:1; min-width:0;}
+  button{border:none; border-radius:11px; padding:12px 14px; font-size:15px; font-weight:600; background:linear-gradient(135deg,#3b5bdb,#5b7cfa); color:#fff; cursor:pointer; box-shadow:0 3px 8px rgba(59,91,219,.25); transition:transform .1s;}
+  button:active{transform:scale(.97);}
+  button.ghost{background:var(--brand-soft); color:var(--brand); box-shadow:none;}
+  button.mini{padding:7px 11px; font-size:13px; border-radius:9px; box-shadow:none;}
+  button.good{background:linear-gradient(135deg,#22a06b,#34bd86); box-shadow:0 3px 8px rgba(34,160,107,.25);}
+  button.warn{background:linear-gradient(135deg,#e8a13c,#f2b55e); box-shadow:0 3px 8px rgba(232,161,60,.25);}
+  button.bad{background:linear-gradient(135deg,#d6455b,#e86174); box-shadow:0 3px 8px rgba(214,69,91,.25);}
+  button.block{width:100%; margin-top:12px;}
+  .list-item{border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:8px; background:#fff;}
+  .list-item .t{font-weight:600; font-size:14.5px;}
+  .chip{display:inline-block; font-size:12px; padding:2px 9px; border-radius:10px; background:var(--brand-soft); color:var(--brand); margin-right:6px; font-weight:600;}
+  .chip.g{background:var(--good-soft); color:var(--good);}
+  .chip.o{background:var(--warn-soft); color:var(--warn);}
+  .chip.r{background:var(--bad-soft); color:var(--bad);}
+  .bar{height:8px; border-radius:6px; background:var(--line); overflow:hidden; margin:5px 0 8px;}
+  .bar>i{display:block; height:100%; border-radius:6px; transition:width .3s;}
+  nav{position:fixed; bottom:0; left:0; right:0; background:rgba(255,255,255,.95); backdrop-filter:blur(10px); border-top:1px solid var(--line); display:flex; z-index:30; padding-bottom:env(safe-area-inset-bottom);}
+  nav button{flex:1; background:none; color:var(--sub); padding:9px 0 11px; font-size:11px; border-radius:0; box-shadow:none; font-weight:500;}
+  nav button.on{color:var(--brand); font-weight:700;}
+  nav button .ico{display:block; font-size:20px; margin-bottom:2px;}
   .tab{display:none;} .tab.on{display:block;}
   .setup{max-width:420px; margin:40px auto; padding:0 16px;}
   img.wq{width:100%; border-radius:10px; margin-top:6px;}
-  .toast{position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:rgba(20,26,40,.9); color:#fff; padding:9px 16px; border-radius:20px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:99;}
+  .toast{position:fixed; left:50%; bottom:92px; transform:translateX(-50%); background:rgba(20,26,40,.92); color:#fff; padding:10px 18px; border-radius:22px; font-size:13px; opacity:0; pointer-events:none; transition:.25s; z-index:99; box-shadow:0 4px 12px rgba(0,0,0,.2);}
   .toast.show{opacity:1;}
+  .aimask{position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:60; display:flex; align-items:flex-end; justify-content:center;}
+  .aimodal{background:#fff; width:100%; max-width:560px; border-radius:18px 18px 0 0; padding:16px 16px calc(18px + env(safe-area-inset-bottom)); max-height:82vh; display:flex; flex-direction:column;}
+  .aimodal h3{margin:0 0 4px; font-size:16px;}
+  .aimodal .asub{font-size:12px; color:var(--sub); margin-bottom:10px;}
+  .aicat{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;}
+  .acat-btn{font-size:12px; padding:5px 10px; border-radius:14px; border:1px solid var(--line); background:#fff;}
+  .acat-btn.on{background:var(--brand-soft); border-color:var(--brand); color:var(--brand); font-weight:700;}
+  .alist{overflow-y:auto; flex:1; margin:0 -4px; padding:0 4px;}
+  .aitem{border:1px solid var(--line); border-radius:10px; padding:9px 11px; margin-bottom:7px; font-size:13px; background:#fff; text-align:left; width:100%;}
+  .aitem.on{border-color:var(--brand); background:var(--brand-soft);}
+  .aitem .n{color:var(--sub); font-size:11px; margin-right:5px;}
+  .apreview{margin-top:10px; border-top:1px dashed var(--line); padding-top:10px;}
+  .apreview textarea{width:100%; box-sizing:border-box; height:150px; font-size:12.5px; line-height:1.55; resize:vertical;}
+  .apreview .row{margin-top:8px;}
   canvas{width:100%;}
-  .kv{display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed var(--line); font-size:14px;}
+  .kv{display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--line); font-size:14px;}
   .kv:last-child{border-bottom:none;}
+  .legend{display:flex; gap:14px; font-size:12px; color:var(--sub); margin:4px 0 8px;}
+  .legend i{display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px;}
 </style>
 </head>
 <body>
@@ -83,7 +108,87 @@
 const INTERVALS = [1, 2, 4, 7, 15, 30];
 const SUBJECTS = ['行测', '申论'];
 const SECTIONS = ['言语理解','判断推理','图形推理','数量关系','资料分析','政治常识','申论小题','大作文'];
-const BASE_WEIGHT = {'言语理解':5,'判断推理':5,'图形推理':8,'数量关系':10,'资料分析':7,'政治常识':8,'申论小题':8,'大作文':6};
+const STUDY_SECTIONS = [...SECTIONS, '晨读背诵'];
+const PRIORITY = {'资料分析':10,'图形推理':8,'言语理解':6,'判断推理':5,'政治常识':3,'数量关系':1,'申论小题':8,'大作文':6};
+
+// 每日作息：晨读固定 30 分钟；晚间 19:30 开练、22:00 收工
+// 周二 / 周四 / 周日晚间推迟到 20:30（22:30 收工），晨读相应提前到 05:30，保证总时长不减
+const DAY_ROUTINE = {
+  0: { readStart:'05:30', readEnd:'06:00', amStart:'09:00', pmStart:'14:00', eveStart:'20:30', eveEnd:'22:30' },
+  1: { readStart:'06:00', readEnd:'06:30', amStart:'09:00', pmStart:'14:00', eveStart:'19:30', eveEnd:'22:00' },
+  2: { readStart:'05:30', readEnd:'06:00', amStart:'09:00', pmStart:'14:00', eveStart:'20:30', eveEnd:'22:30' },
+  3: { readStart:'06:00', readEnd:'06:30', amStart:'09:00', pmStart:'14:00', eveStart:'19:30', eveEnd:'22:00' },
+  4: { readStart:'05:30', readEnd:'06:00', amStart:'09:00', pmStart:'14:00', eveStart:'20:30', eveEnd:'22:30' },
+  5: { readStart:'06:00', readEnd:'06:30', amStart:'09:00', pmStart:'14:00', eveStart:'19:30', eveEnd:'22:00' },
+  6: { readStart:'06:00', readEnd:'06:30', amStart:'09:00', pmStart:'14:00', eveStart:'19:30', eveEnd:'22:00' },
+};
+// 晨读背诵内容按星期轮换
+const READ_TOPICS = {
+  0: { t:'一周错题金句回顾', d:'翻本周错题本，默写 3 句踩坑结论 + 1 句理论表述' },
+  1: { t:'申论金句 · 公文规范表达', d:'背 5 句开头/结尾/过渡句式，出声读 2 遍并默写 1 句' },
+  2: { t:'政治理论 · 马原核心结论', d:'闭卷回忆矛盾观/实践论/辩证法 3 个核心论断并展开' },
+  3: { t:'申论金句 + 时政热词', d:'背 3 句对策金句 + 3 个当月时政热词，写一句可迁移表达' },
+  4: { t:'政治理论 · 毛中特与新思想', d:'回忆新发展理念/五位一体/两个一百年，列 3 个关键词' },
+  5: { t:'常识速记 · 时政省情科技', d:'记 10 条高频常识（福建省情/科技成就/法律常识）' },
+  6: { t:'申论素材 · 案例与论证句式', d:'积累 1 个典型案例 + 3 句论证句式，套进万能框架' },
+};
+const SLOT_ORDER = { am:0, pm:1, eve:2, eve2:3 };
+// 各模块每日题量下限（重要度越高保底越多），上限统一 45
+const MODULE_MIN = {'资料分析':20,'图形推理':15,'言语理解':15,'判断推理':15,'政治常识':8,'数量关系':10};
+const MODULE_META = {
+  '言语理解': { set:30, rate:0.83, tip:'拿分主力，控制纠结' },
+  '判断推理': { set:30, rate:0.83, tip:'图推卡壳立刻跳；类比快一点' },
+  '图形推理': { set:10, rate:0.80, tip:'单练图推，考场只挑熟题' },
+  '数量关系': { set:10, rate:0.80, tip:'只挑简单题，难题直接标记' },
+  '资料分析': { set:15, rate:1.33, tip:'性价比最高，稳住正确率' },
+  '政治常识': { set:35, rate:0.40, tip:'会就选不纠结，快速扫过' },
+  '申论小题': { set:1, rate:35, tip:'按题型练，要点齐全' },
+  '大作文':   { set:1, rate:60, tip:'列提纲→动笔→检查结构' },
+};
+
+// AI 复盘指令合集（来自《考公AI使用指令合集：行测错题与复盘篇》30 条）
+const AI_PROMPT_GROUPS = [
+  { name:'理解题目', icon:'💡', items:[
+    { t:'用通俗语言重讲解析', p:`我是一名备考行测的考生，下面这道题我看完参考解析还是没懂。请换一种更通俗的方式重新讲：先用一句话说清题目在问什么、对应什么考点；再把解题过程拆细，每一步都交代“为什么这样做”，不要跳过中间推导；涉及计算请列出完整算式。最后留一个简单小问题让我自己回答，检查我是否真听明白了。如果题干缺漏或答案存疑，请直接指出，不要硬圆。题目、选项及参考解析如下：` },
+    { t:'拆解复杂题干', p:`下面这道行测题的题干太绕，我读完还是理不清头绪。请暂缓公布解题答案，先帮我把题干拆解清楚：1.用简短清单列出时间、主体、限定范围和已知条件；2.单独标出否定词、转折词、比较对象或“至少/最多”这类易漏关键词；3.用一句大白话改写最后到底在问什么。如果有无关的干扰背景信息，也请帮我划出来。题干和问题如下：` },
+    { t:'补充缺失的基础知识', p:`我在看行测错题解析时，卡在了【知识点或术语名】这个概念上，感觉自己缺了前面的基础。请按入门难度帮我补清楚：1.用通俗的话定义它；2.它常出现在行测的哪个模块、和哪个常见概念容易混淆；3.掌握它至少要先记住哪1到2条基本规则。不要展开成厚厚的教材章节，讲清够用来看懂这道题的程度就行，最后附一句它在这道题里具体怎么用。我的题目和卡住的地方如下：` },
+    { t:'推导公式及其适用条件', p:`请帮我推导行测中【公式或结论名称】这个关系，不要只把最终表达式摆出来。请依次写清：1.从最基础的定义出发，一步步推到这个公式，省略不了的变形请写全；2.每个符号分别代表什么量，尤其要标清现期还是基期；3.列出使用它必须满足的前提条件；4.给一个简单好算的数字小例子验证一遍。如果这个公式在考场上常用近似版，请也注明近似了什么。公式及涉及的题目如下：` },
+    { t:'用具体例子解释抽象概念', p:`我对行测里的【抽象概念】总是理解得发虚，请不要只重复教材定义。帮我设计2个具体例子来解释它：第1个用生活里的常见场景讲清直觉；第2个换成贴近行测考法的小数字或简短句子例子。讲完后，请再补1个“看起来很像、其实不属于它”的反例，点明两者最关键的区别。语言尽量平实短促，方便我一眼看懂。需要解释的概念及对应题目如下：` },
+    { t:'将文字条件转化为数量关系', p:`这道行测题的文字我能读懂，但不知道怎么转化成数学式子。请帮我做“翻译”练习：1.逐句提取关键表述，标明它对应哪个量、等式或不等式；2.说明设哪个量当未知数或“特值”更方便，为什么；3.写出完整关系式，先标出各符号含义；4.提醒哪一句话最容易列反关系（比如“比谁多”“占多少”“至少”）。如果题干信息存在歧义，请直接指出来。题目及参考答案如下：` },
+  ]},
+  { name:'分析选项', icon:'🔍', items:[
+    { t:'分析二选一的差别', p:`这道行测题我排除了其他两项，卡在【我选的项】和【正确项】之间，最后选错了。请别泛泛重讲整道题，只重点对比这两个选项：1.它们在范围、限定词、逻辑力度或数据口径上具体差在哪；2.题干哪句话或哪个数据决定了正确项更贴切；3.我选的这项属于什么常见干扰思路，下次怎么一眼认出来。如果两个选项在语境上确实接近、存在争议，请如实说明。题目、选项及参考答案如下：` },
+    { t:'逐项解释错误选项', p:`这道行测题的正确选项是【正确项】。请帮我把其余三个错误选项逐一拆开分析，每个选项回答两点：1.它具体错在哪里（请指出对应的题干原话、逻辑断层或数据冲突）；2.它更接近哪类常见干扰方式（如偷换概念、无中生有、以偏概全、时间错位、偷换范围或因果倒置等）。如果某个错误项只是“相对没那么好”而非绝对错误，请特别注明。题目、选项及参考答案如下：` },
+    { t:'寻找题干中的关键依据', p:`请帮我回到这道行测题的题干里，找出真正能支撑正确选项【正确项】的“关键依据”，不要只讲空泛道理。请按顺序写：1.直接摘录题干中起决定作用的那1到2句话或关键数据；2.说明这个依据怎么一步步对应到正确选项（如关键词对应、转折后重点、主体一致或数量匹配）；3.标出题干里最容易把人带偏的干扰信息，告诉我为什么不该优先看它。题目、选项及参考答案如下：` },
+    { t:'比较近义词和成语', p:`我在做行测逻辑填空时，分不清【词A】和【词B】的差别。请结合下面这道题的语境，帮我从四个维度比较：1.核心侧重点不同在哪；2.感情色彩、语义轻重有没有区别；3.常见的搭配对象和适用场景分别是什么；4.放回题干横线处，哪个词和上下文呼应得更自然。解释尽量简洁具体，不要堆砌词典原话。如果某词在语境中有争议用法，请直接注明。题目和语境如下：` },
+    { t:'分析逻辑推理中的隐含条件', p:`下面是一道行测判断推理题。请帮我把它的论证链条扒干净：1.分别写出题干的论据（前提）和结论；2.指出从论据推到结论之间，默认成立却没有明说的隐含条件或跳跃环节；3.说明正确选项是怎么补上、削弱或绕开这个隐含条件的；4.提醒我哪些属于题目外的主观脑补，考试时不能加进去。如果题干属于必然性推理而非论证题，请先说明并改用逻辑推出关系分析。题目和答案如下：` },
+    { t:'客观分析参考答案的争议', p:`下面这道行测题让我觉得很别扭：参考答案选【答案A】，但我觉得【答案B】也很合理（或不同来源给了不同答案）。请你保持客观，不要默认偏袒参考答案：1.先分别站在选A和选B的角度，写出各自最站得住的依据；2.指出两边各自最明显的漏洞或勉强之处；3.按行测真题常见的命题尺度，判断哪边更有说服力，以及为什么另一边容易被判错；4.如果确实高度争议，请直接告诉我。题目及选项如下：` },
+  ]},
+  { name:'改进解题', icon:'⚙️', items:[
+    { t:'比较不同解题方法', p:`下面这道行测题，我已经会用【我当前的方法】来做，想看看还有没有更适合考场限时的做法。请给我比较2种（最多3种）常见方法，按这四点写：1.各自的核心步骤；2.适合在什么条件下用；3.哪种在考场上更省时间、更不容易算错；4.如果我习惯的方法已经够快，请直接说不用硬换。不要为了凑数编造偏门技巧，涉及计算请列出关键算式。题目及参考答案如下：` },
+    { t:'简化复杂计算步骤', p:`下面这道行测题的列式我已经列对了，但算起来太繁琐。请你先帮我核对列式有没有明显问题，再教我怎么把计算简化下来：1.根据选项差距，指出能不能用截位直除、百化分、放缩、约分或先看大小关系来简化；2.把简化后的每一步算式写清楚，不要直接跳出结果；3.说明这种简化在当前数据下会不会造成偏差影响选项。如果这题本身就需要精算，请直接告诉我。算式、选项及参考答案如下：` },
+    { t:'分析估算方法的适用条件', p:`针对下面这道行测题，我打算用【估算方法】来快速求解，不确定这样估算安不安全。请帮我做一次“误差体检”：1.说明用这个方法简化时，我实际上忽略或改变了哪部分数值；2.误差大概偏向变大还是变小；3.结合本题的选项差距，判断直接估算能不能稳妥锁定答案；4.如果风险太大，告诉我最省力的补救做法（如多留一位或精算）。请同时给出精确值方便我对照验证。题目、选项及参考答案如下：` },
+    { t:'分析解题过程为什么耗时', p:`下面这道行测题我做对了，但耗时【实际耗时】，远超我的预期。请根据我写的做题过程，帮我找出时间漏在了哪里：1.逐段看我的步骤，标出哪个动作最耗时、有没有绕远路；2.区分问题更偏向读题定位慢、方法选重了、算式没先化简，还是在选项间反复犹豫；3.给1到2条下次遇到类似题时就能落地的提速动作。如果我没写清哪步耗时，请直接问我。题目、选项和我的实际做题过程如下：` },
+    { t:'总结某类题的识别特征', p:`我学过【某个考点或方法】，但一放进套题里没有章节标题提示，我就经常认不出来。请结合我贴的这几道题，帮我总结它的“识别特征”：1.题干问法或材料里通常会出现哪些高频信号词或结构；2.哪些表面长得像、其实不用这个方法的“干扰长相”需要区分；3.给我整理成不超过3条的考场快速判断口诀（要求通俗好记、不编造生硬谐音）。涉及本题以外的常见考法请标注为补充提示。样题如下：` },
+    { t:'判断方法何时不能套用', p:`我最近在用【方法或口诀】做行测题，但有时一套就错。请帮我重点讲清它的“失效边界”：1.列出这个方法能够安全使用的前提条件；2.指出3种最容易导致它翻车的常见情况（如数据差距过大、概念边界改变、出现绝对词例外或题干反向设问）；3.如果条件不满足，应该退回哪一种更稳妥的做法；4.顺手编1道“看起来能套用、实际套了必错”的反例小题，并给出完整验证。方法说明及相关错题如下：` },
+  ]},
+  { name:'针对性练习', icon:'🎯', items:[
+    { t:'生成同类基础题', p:`下面这道行测错题我已经看懂了，想用同样考点检验一下自己。请参考它的底层解题结构，新编3道难度接近的基础练习题：更换背景场景和具体数据，但保持相同的核心关系和常见问法。要求表述尽量贴近行测真题习惯，条件完整、无歧义、答案唯一；涉及计算请选用好算的数据。排版上先只列3道题目和选项，空出几行后再把答案和简明解析放在最后，方便我先独立作答。参考样题如下：` },
+    { t:'生成不同问法的变式题', p:`我想检验自己是不是真的理解了下面这道行测题背后的原理，而不是死记步骤。请保留同一个核心知识点，新编2道“变式题”：第1道把已知条件和所求目标调换一下；第2道换一个完全不同的背景场景，或加入1条常见干扰条件。要求表述严谨、答案唯一、计算尽量简洁，不要出现漏洞或双解。请先把2道题目和选项放前面，答案和变化点说明统一放在最后。参考样题如下：` },
+    { t:'生成易混概念辨析题', p:`我做行测时总是搞混【概念A】和【概念B】。请先用两句话点出它们最容易写反的区别，再新编4道简短的辨析小题（判断对错或单选题都可以），故意把两个概念交错摆放，重点考我“能不能看清题干到底在问哪一个”。题目表述要简洁无歧义，涉及数据请保持简单易心算。请先只列题目，把参考答案和每题对应的判定关键统一放到最后。我容易混淆的场景如下：` },
+    { t:'生成计算专项小练习', p:`我想做一组简短的资料分析计算练习，专项练【计算类型】。请给我设计8道纯算式题（不配长材料，直接给式子），前4道控制为常规难度，后4道加入容易出错的小细节（如单位差、小数点位数、接近数值比较或负增长）。同时给每道题配一个符合考场习惯的四选一选项（或明确要求保留到第几位）。请先只出题，把精确结果、推荐估算步骤和易错提醒统一放在最后。` },
+    { t:'隐藏答案进行独立练习', p:`请陪我做一次围绕【具体考点】的行测无剧透练习。规则如下：1.一次只出1道题（贴近行测考法、条件完整、数据简洁），不要提前透露解题方法或答案；2.等我回复我的选项和简短思路后，你再判断对错并给简明讲解；3.如果我答错了，先给一句小提示让我重想一次，而不是马上端出全部答案；4.我回复“下一题”你再继续。如果我指出题目有漏洞或算错了，请坦诚核查。现在请先出第1题：` },
+    { t:'根据作答情况调整练习难度', p:`请帮我按“边做边调难度”的方式练习【具体考点】。我会先告诉你我上一道题的做题结果、耗时以及卡在哪里；请你根据我的表现决定下一道题：如果我基础关系搞混，就降一点难度重练核心步骤；如果做对了但太慢或靠蒙，就出一道同难度变式巩固识别；如果做得又快又稳，就适当增加干扰信息或接近选项。一次只出1题并隐藏答案，等我作答后再继续。题目有疑义请先自查。我刚才的作答情况是：` },
+  ]},
+  { name:'整理与复盘', icon:'🗂', items:[
+    { t:'分析一道题的真实错因', p:`这道行测题我做错了，下面是题目、参考答案和我当时的真实思路。请你先不要直接重贴标准解析，而是针对我的思考过程帮我分析：1.我是在哪一步偏离了正确方向；2.这更像是审题遗漏、方法选错、概念/公式记错、适用条件搞混，还是执行失误（读数/计算出错）；3.下次在哪个节点停一下、检查什么，才能避开同一个坑。如果我写得太简略无法判断，请先追问我1到2个问题，不要靠猜下结论。材料如下：` },
+    { t:'比较自己的思路与参考解析', p:`下面这道行测题，我写了自己的解题思路，也附上了参考解析。请帮我把两种思路放在一起对比：1.指出两者从哪一步开始分叉；2.判断我的思路是彻底错了，还是其实也成立、只是更绕或有局限；3.对比两种做法在考场限时下的速度和出错风险；4.告诉我这道题里我最值得保留的一步，以及最该替换的一步。涉及计算请列出核对过程，不要一味默认参考解析永远最优。材料如下：` },
+    { t:'归纳多道错题的共同问题', p:`下面是我在同一个行测模块积累的几道错题记录。请跳出单题视角，帮我整理共性问题：1.按出错原因（知识点盲区、审题遗漏、方法选错、边界混淆或时间/计算失误）归类，说明哪类出现最多；2.如果某几个错题背后其实源于同一个薄弱点，请单独点出来；3.结合这些记录，给2到3条接下来很快就能执行的改进动作，不要泛泛说“多刷题”。信息不够支撑判断的地方请直接标出，不要过度推断。错题记录如下：` },
+    { t:'整理错题笔记', p:`请帮我把下面这道行测错题整理成一条适合考前快速翻看的精简错题笔记，不要抄写长篇解析。固定按这五栏写，每栏尽量控制在1到2句话：1.【考点/题型】；2.【当时错因】（保留我真实犯错的点）；3.【关键突破口】（看到什么信号就该想到正确方法）；4.【避坑提醒】（适用条件或常见干扰）；5.【再做检验标准】（下次怎么算真正会了）。如果我没写错因，请在那一栏留空提示我补充。材料如下：` },
+    { t:'制作知识点复习卡片', p:`请根据下面这道行测错题背后的核心知识点，帮我制作2张适合主动回忆的小复习卡片（不要只把结论抄成一段话）。每张卡片分成【正面】和【背面】：正面只写1个能逼我思考的具体问题（例如“什么情况下不能直接用现期替代基期？”）；背面写不超过3句话的简洁答案，并顺手标1个最容易踩的坑。两张卡片侧重不同角度，方便我遮住背面自测。知识点或错题材料如下：` },
+    { t:'安排下一次专项复习', p:`根据我最近整理的这批错题和知识点，请帮我安排一次为期【天数】的专项复习：1.先按薄弱程度排序，指出最优先攻克的1到2个考点；2.为每个考点安排：复习哪几道旧题、做几道新题检验、达到什么正确率才算过关；3.标出哪几天留作机动，用来补之前欠下的任务；4.最后给一句每天开始复习前看的提醒。材料如下：` },
+  ]},
+];
 
 const ME = '11111111-1111-1111-1111-111111111111';
 let cfg = null;
@@ -192,103 +297,439 @@ function renderAll(){
 function taskProgress(){
   const today = todayStr();
   const ws = weekStartStr();
-  const qToday = logs.filter(l=>l.log_date===today).reduce((a,l)=>a+(Number(l.question_count)||0),0);
+  const todayLogs = logs.filter(l=>l.log_date===today);
+  const qToday = todayLogs.reduce((a,l)=>a+(Number(l.question_count)||0),0);
+  const hToday = todayLogs.reduce((a,l)=>a+(Number(l.hours)||0),0);
   const xtWeek = logs.filter(l=>l.section==='申论小题' && l.log_date>=ws).reduce((a,l)=>a+(Number(l.question_count)||0),0);
   const zwWeek = logs.filter(l=>l.section==='大作文' && l.log_date>=ws).length;
-  return { qToday, xtWeek, zwWeek };
+  return { qToday, hToday, xtWeek, zwWeek };
 }
 
+function buildTodayTasks(){
+  const { qToday } = taskProgress();
+  const tasks = [];
+  const openWrong = wrongs.filter(w=>w.status==='open');
+  const dayType = getDayType();
+  const timeline = todayTimeline();
+
+  // 时间轴驱动：晨读 + 上午 + 下午 + 晚间，每项带具体起止时刻，顺序即时间顺序
+  const actOf = { read:'goRead', mock:'goMock', review:'goWrong', archive:'goWrong', shenlun:'goXunti', drill:'goDrill', flex:'goDrill' };
+  const readDone = logs.some(l=>l.log_date===todayStr() && l.section==='晨读背诵');
+  timeline.forEach((it,i)=>{
+    const isDone = it.kind==='read' && readDone;
+    const act = isDone ? 'done' : (it.sub==='大作文' ? 'goZuowen' : (actOf[it.kind] || 'done'));
+    tasks.push({
+      icon: it.icon, time: it.time, slot: it.slot, seq: i*10,
+      title: isDone ? `晨读已完成 · ${it.title}` : it.title,
+      desc: it.desc,
+      act, focus: it.focus || ''
+    });
+  });
+
+  // 待复习插入晨读之后（seq 5），错题本插入晚间机动段（seq 895），目标状态置底
+  if(dueList.length){
+    tasks.push({ icon:'🔁', time:'晨读后', seq:5, title:`复习 ${dueList.length} 个到期知识点`, desc:dueList.slice(0,3).map(k=>k.title).join('、') + (dueList.length>3?' 等':''), act:'goReview' });
+  }
+  if(openWrong.length){
+    tasks.push({ icon:'📝', time:'机动段', seq:895, title:`攻克 ${openWrong.length} 道待消化错题`, desc:'错题本里点开重做一遍，会的标记已掌握', act:'goWrong' });
+  }
+
+  if(dayType === 'weekday'){
+    const target = dailyTarget();
+    const remain = Math.max(0, target - qToday);
+    if(remain===0){
+      tasks.push({ icon:'✅', time:'已完成', seq:999, title:`今日 ${target} 道刷题已完成`, desc:'可以收工了', act:'done' });
+    } else {
+      tasks.push({ icon:'✍️', time:'进度', seq:999, title:`还需刷 ${remain} 道行测题`, desc:`今日目标 ${target} 道，已刷 ${qToday} 道`, act:'goDrill' });
+    }
+  }
+  tasks.sort((a,b)=>a.seq-b.seq);
+  return tasks;
+}
+
+// 周计划：slot 用 am / pm / eve / eve2 四个时段键，题量由 allocateQuestions 动态分配
+const WEEKDAY_PLAN = {
+  1: [ {m:'资料分析', slot:'am'}, {m:'图形推理', slot:'pm'}, {m:'言语理解', slot:'eve'} ],
+  2: [ {m:'图形推理', slot:'am'}, {m:'言语理解', slot:'pm'}, {m:'判断推理', slot:'eve'} ],
+  3: [ {m:'资料分析', slot:'am'}, {m:'言语理解', slot:'pm'}, {m:'判断推理', slot:'eve'}, {m:'政治常识', slot:'eve2'} ],
+  4: [ {m:'资料分析', slot:'am'}, {m:'图形推理', slot:'pm'}, {m:'判断推理', slot:'eve'}, {m:'政治常识', slot:'eve2'} ],
+  5: [ {m:'资料分析', slot:'am'}, {m:'图形推理', slot:'pm'}, {m:'言语理解', slot:'eve'}, {m:'政治常识', slot:'eve2'} ],
+};
+// 数量关系每月主攻 4 次：当月第 1、2、3、4 个周五（遇 5 个周五则跳过第 5 个）
+function quantityAttackDay(){
+  const now = new Date();
+  if(now.getDay() !== 5) return false;                 // 只在周五
+  const first = new Date(now.getFullYear(), now.getMonth(), 1);
+  let fridayCount = 0;
+  for(let d = first.getDate(); d <= now.getDate(); d++){
+    if(new Date(now.getFullYear(), now.getMonth(), d).getDay() === 5) fridayCount++;
+  }
+  return fridayCount <= 4;                             // 当月第 1~4 个周五
+}
+const XIAOTI_TYPES = ['归纳概括', '综合分析', '提出对策', '应用文'];
+function getDayType(){
+  const dow = new Date().getDay();
+  if(dow === 6) return 'mock';
+  if(dow === 0) return 'review';
+  return 'weekday';
+}
+function todayBlocks(){
+  if(getDayType() !== 'weekday') return [];
+  const plan = (WEEKDAY_PLAN[new Date().getDay()] || []).map(b=>({...b}));
+  if(!plan.length) return [];
+  // 数量关系每月主攻 4 次：固定 15 道、排在晚间首位，剩余题量分给其他模块
+  if(quantityAttackDay()){
+    const rest = plan.filter(b=>b.m!=='数量关系');
+    const sub = allocateQuestions(rest, 100-15);
+    const out = sub.map(b=>({ m:b.m, q:b.q, slot:b.slot }));
+    const eveIdx = out.findIndex(b=>b.slot==='eve' || b.slot==='eve2');
+    const qty = { m:'数量关系', q:15, slot:'eve' };
+    if(eveIdx >= 0) out.splice(eveIdx, 0, qty); else out.push(qty);
+    out.sort((a,b)=>SLOT_ORDER[a.slot]-SLOT_ORDER[b.slot]);
+    return out;
+  }
+  return allocateQuestions(plan, 100);
+}
+
+// 把分钟数换算成 HH:MM
+function toClock(min){
+  const h = Math.floor(min/60), m = Math.round(min%60);
+  return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+}
+// 时刻字符串转分钟
+function toMin(s){
+  const [h,m] = s.split(':').map(Number);
+  return h*60+m;
+}
+
+// 今日时间轴：晨读 → 上午 → 下午 → 晚间，每块给出起止时刻
+function todayTimeline(){
+  const dow = new Date().getDay();
+  const r = DAY_ROUTINE[dow];
+  const dayType = getDayType();
+  const topic = READ_TOPICS[dow];
+  const items = [];
+
+  items.push({ icon:'🌅', slot:'晨读', time:`${r.readStart}-${r.readEnd}`, title:`晨读：${topic.t}`, desc:topic.d, min:30, kind:'read' });
+
+  if(dayType === 'mock'){
+    items.push({ icon:'🏆', slot:'上午', time:`${r.amStart}-${toClock(toMin(r.amStart)+120)}`, title:'整套行测模考（120题/120分钟）', desc:'严格计时，涂卡，不中断', min:120, kind:'mock' });
+    items.push({ icon:'🔍', slot:'下午', time:`${r.pmStart}-${toClock(toMin(r.pmStart)+90)}`, title:'模考初步复盘', desc:'对答案、标记错题位置，不展开细究', min:90, kind:'review' });
+    const arcStart = toMin(r.eveStart);
+    items.push({ icon:'📝', slot:'晚间', time:`${r.eveStart}-${toClock(arcStart+70)}`, title:'错题归档 + 知识点录入', desc:'把错题和知识点整理进系统，喂给艾宾浩斯曲线', min:70, kind:'archive' });
+    items.push({ icon:'📄', slot:'晚间收尾', time:`${toClock(arcStart+70)}-${r.eveEnd}`, title:`申论小题：1 道${xiaotiTypeToday()}`, desc:`30-40 分钟，优先近 5 年福建真题 · 本周小题 ${taskProgress().xtWeek}/10`, min:Math.max(0, toMin(r.eveEnd)-arcStart-70), kind:'shenlun' });
+    return items;
+  }
+  if(dayType === 'review'){
+    items.push({ icon:'🔍', slot:'上午', time:`${r.amStart}-${toClock(toMin(r.amStart)+150)}`, title:'复盘昨天整套模考', desc:'逐题分析错因，归档错题本', min:150, kind:'review' });
+    const zwStart = toMin(r.eveStart);
+    items.push({ icon:'📝', slot:'晚间', time:`${r.eveStart}-${toClock(zwStart+60)}`, title:`写 1 篇${zuowenTypeToday()}`, desc:'列提纲 → 动笔 → 检查结构，50-70 分钟', min:60, kind:'shenlun', sub:'大作文' });
+    items.push({ icon:'📄', slot:'晚间收尾', time:`${toClock(zwStart+60)}-${r.eveEnd}`, title:`申论小题：1 道${xiaotiTypeToday()}`, desc:`把周日的小题也补上 · 本周小题 ${taskProgress().xtWeek}/10`, min:Math.max(0, toMin(r.eveEnd)-zwStart-60), kind:'shenlun' });
+    return items;
+  }
+
+  // 工作日：按块的实际耗时顺延排时间，晚间各块共用一条时间线
+  const blocks = todayBlocks().slice().sort((a,b)=>SLOT_ORDER[a.slot]-SLOT_ORDER[b.slot]);
+  const now = { am: toMin(r.amStart), pm: toMin(r.pmStart), eve: toMin(r.eveStart) };
+  blocks.forEach(b=>{
+    const t = blockTime(b.m, b.q);
+    const start = b.slot === 'eve2' ? now.eve : now[b.slot];
+    items.push({ icon:'📘', slot:SLOT_NAME[b.slot], time:`${toClock(start)}-${toClock(start+t.total)}`, title:`${b.m} ${b.q} 道`, desc:`做题 ${t.doing}min → 复盘 ${t.review}min → 归档 ${t.pack}min · ${(MODULE_META[b.m]||{}).tip||''}`, min:t.total, focus:b.m, kind:'drill', q:b.q });
+    if(b.slot === 'eve2') now.eve = start + t.total;
+    else now[b.slot] = start + t.total;
+  });
+  // 晚间收尾：申论小题 + 机动补练
+  const eveEndMin = toMin(r.eveEnd);
+  if(now.eve < eveEndMin){
+    const xtLen = Math.min(40, eveEndMin-now.eve);
+    items.push({ icon:'📄', slot:'晚间收尾', time:`${toClock(now.eve)}-${toClock(now.eve+xtLen)}`, title:`申论小题：1 道${xiaotiTypeToday()}`, desc:`30-40 分钟，优先近 5 年福建真题 · 本周小题 ${taskProgress().xtWeek}/10`, min:xtLen, kind:'shenlun' });
+    now.eve += xtLen;
+    if(now.eve < eveEndMin){
+      items.push({ icon:'⚡', slot:'机动', time:`${toClock(now.eve)}-${r.eveEnd}`, title:`机动补练 ${Math.round((eveEndMin-now.eve))} 分钟`, desc:'补今日欠下的题 / 重做待消化错题 / 提前背明天的晨读内容', min:eveEndMin-now.eve, kind:'flex' });
+    }
+  }
+  return items;
+}
+const SLOT_NAME = { am:'上午', pm:'下午', eve:'晚间', eve2:'晚间加练' };
+
+// 按「重要度 + 正确率 + 错题积压」权重把当天总题量分配到各模块
+function allocateQuestions(plan, total){
+  const acc = sectionAccuracy();
+  const openWrong = {};
+  wrongs.filter(w=>w.status==='open').forEach(w=>{ openWrong[w.section] = (openWrong[w.section]||0)+1; });
+
+  const weights = plan.map(b=>{
+    const a = acc[b.m];
+    const accAdj = a!=null ? (70 - a) / 12 : 0;      // 正确率越低权重越高
+    const wrongAdj = (openWrong[b.m]||0) * 1.2;        // 错题积压加权
+    return Math.max(0.5, (PRIORITY[b.m]||3) + accAdj + wrongAdj);
+  });
+
+  const sumW = weights.reduce((a,b)=>a+b,0);
+  const raw = weights.map(w=> w/sumW * total);
+  const out = raw.map(r=> Math.max(0, Math.round(r)));
+
+  // 逐块套用模块下限，再把余量补给权重最高的块，保证总数精确 = total
+  out.forEach((v,i)=>{ const mn = MODULE_MIN[plan[i].m] || 10; if(v < mn) out[i] = mn; });
+
+  // 题量就近取整到 10 的倍数（20/40/50…），更符合一套练习的真实题量
+  out.forEach((v,i)=>{ out[i] = Math.max(10, Math.round(v/10)*10); });
+
+  let diff = total - out.reduce((a,b)=>a+b,0);
+  let guard = 0;
+  while(diff !== 0 && guard++ < 200){
+    let idx = -1;
+    if(diff > 0){
+      // 余量补给权重最高且未超上限的块
+      let best = -1;
+      weights.forEach((w,i)=>{ if(out[i] < 45 && (best<0 || w>weights[best])) best=i; });
+      idx = best;
+    } else {
+      // 需要减量：减权重最低且高于下限的块
+      let best = -1;
+      weights.forEach((w,i)=>{ const mn = MODULE_MIN[plan[i].m] || 10; if(out[i] > mn && (best<0 || w<weights[best])) best=i; });
+      idx = best;
+    }
+    if(idx < 0) break;
+    out[idx] += diff > 0 ? 1 : -1;
+    diff = total - out.reduce((a,b)=>a+b,0);
+  }
+  // 收敛后再向 10 倍数靠一次：若偏离不到半档，直接四舍五入到 10 的倍数
+  out.forEach((v,i)=>{ const r10 = Math.round(v/10)*10; if(Math.abs(r10 - v) <= 4) out[i] = Math.max(10, r10); });
+  return plan.map((b,i)=>({ m:b.m, q:out[i], slot:b.slot }));
+}
+function dailyTarget(){
+  const t = getDayType();
+  if(t === 'mock') return 120;
+  if(t === 'review') return 0;
+  return todayBlocks().reduce((a,b)=>a+b.q, 0);
+}
+function blockTime(name, count){
+  const m = MODULE_META[name] || { rate:1 };
+  // 做题时间按题量弹性伸缩，四舍五入到 5 分钟，不卡死单一档位
+  const r5 = v => Math.max(10, Math.round(v/5)*5);
+  const doing = r5(count * m.rate);
+  const ratio = (name==='资料分析'||name==='数量关系') ? 1.8 : 1.4;
+  const review = r5(doing * ratio);
+  const pack = r5(doing * 0.2);          // 归档/整理弹性化，不再固定死 10min
+  return { doing, review, pack, total: doing + review + pack };
+}
+function xiaotiTypeToday(){
+  const dow = new Date().getDay();
+  return XIAOTI_TYPES[(dow - 1) % XIAOTI_TYPES.length];
+}
+function zuowenTypeToday(){
+  const weekNum = Math.floor(new Date().getTime() / (7*24*60*60*1000));
+  return weekNum % 2 === 0 ? '大作文（议论文）' : '应用文（工作方案/汇报/倡议书）';
+}
 function renderHome(){
   const el = $('tab-home');
   const dl = daysLeft();
-  const { qToday, xtWeek, zwWeek } = taskProgress();
-  const qPct = Math.min(100, qToday);
-  const taskCard = `
-    <div class="card">
-      <h2>今日任务打卡 <span class="tag">每日/每周</span></h2>
-      <div style="margin-bottom:10px">
-        <div style="display:flex;justify-content:space-between;font-size:14px">
-          <span>行测刷题</span>
-          <b style="color:${qToday>=100?'var(--good)':'var(--ink)'}">${qToday} / 100 道${qToday>=100?' ✓':''}</b>
-        </div>
-        <div class="bar"><i style="width:${qPct}%;background:${qToday>=100?'var(--good)':'var(--brand)'}"></i></div>
-      </div>
-      <div style="margin-bottom:10px">
-        <div style="display:flex;justify-content:space-between;font-size:14px">
-          <span>本周申论小题</span>
-          <b style="color:${xtWeek>=10?'var(--good)':'var(--ink)'}">${xtWeek} / 10 道${xtWeek>=10?' ✓':''}</b>
-        </div>
-        <div class="bar"><i style="width:${Math.min(100,xtWeek*10)}%;background:${xtWeek>=10?'var(--good)':'var(--warn)'}"></i></div>
-      </div>
-      <div>
-        <div style="display:flex;justify-content:space-between;font-size:14px">
-          <span>本周大作文</span>
-          <b style="color:${zwWeek>=1?'var(--good)':'var(--ink)'}">${zwWeek} / 1 篇${zwWeek>=1?' ✓':''}</b>
-        </div>
-        <div class="bar"><i style="width:${zwWeek>=1?100:0}%;background:${zwWeek>=1?'var(--good)':'var(--warn)'}"></i></div>
-      </div>
-    </div>`;
-  const weakBox = dueList.length
-    ? dueList.map(k=>`
-      <div class="list-item">
-        <div class="t">${k.title} <span class="chip">${k.section}</span></div>
-        <div class="muted">第 ${k.review_count+1} 次复习 · 计划日期 ${k.next_review}</div>
-        <div class="row" style="margin-top:8px">
-          <button class="mini good" onclick="reviewAction('${k.id}','easy')">记得住</button>
-          <button class="mini warn" onclick="reviewAction('${k.id}','hard')">有点模糊</button>
-          <button class="mini bad" onclick="reviewAction('${k.id}','again')">忘了</button>
-        </div>
-      </div>`).join('')
-    : '<p class="muted">今天没有到期的复习，去「学习」页录入新知识点吧。</p>';
+  const { qToday, hToday, xtWeek, zwWeek } = taskProgress();
+  const tasks = buildTodayTasks();
+  const doneCount = tasks.filter(t=>t.act==='done').length;
 
-  const weekHours = {};
-  for(let i=6;i>=0;i--){ weekHours[todayStr(-i)] = 0; }
-  logs.filter(l=>weekHours[l.log_date]!==undefined).forEach(l=>{ weekHours[l.log_date] += Number(l.hours)||0; });
-  const maxH = Math.max(1, ...Object.values(weekHours));
-  const weekBars = Object.entries(weekHours).map(([d,h])=>`
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-      <span style="width:42px;font-size:12px;color:var(--sub)">${d.slice(5)}</span>
-      <div class="bar" style="flex:1;margin:0"><i style="width:${(h/maxH*100).toFixed(0)}%"></i></div>
-      <span style="width:36px;font-size:12px;text-align:right">${h.toFixed(1)}h</span>
-    </div>`).join('');
+  // 今日作息 + 作战清单合并：一张卡片按时间轴排列，每项带时刻与操作按钮
+  const r = DAY_ROUTINE[new Date().getDay()];
+  const tl = todayTimeline();
+  const shifted = [0,2,4].includes(new Date().getDay());
+  const totalPlanMin = tl.reduce((a,b)=>a+b.min,0);
+
+  // 晚间时间预算检查
+  const eveMin = tl.filter(x=>x.slot && x.slot.indexOf('晚间')>=0).reduce((a,b)=>a+b.min,0);
+  const eveWindow = toMin(r.eveEnd) - toMin(r.eveStart);
+  const eveOver = eveMin - eveWindow;
+  const warnHtml = eveOver > 0
+    ? `<div style="background:#ffeaea;border:1.5px solid #ffc9c9;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:12px;color:var(--bad);line-height:1.7">
+        ⏱ 晚间计划 ${(eveMin/60).toFixed(1)}h 超出 ${r.eveStart}-${r.eveEnd} 窗口 ${(eveWindow/60).toFixed(1)}h，超出 ${eveOver} 分钟。建议：把「政治常识/数量关系」挪到白天，或只做重点模块的复盘。
+       </div>`
+    : '';
+
+  const taskHtml = tasks.map(t=>{
+    const isDone = t.act==='done';
+    return `
+    <div class="list-item" style="display:flex;align-items:center;gap:10px;${isDone?'opacity:.55':''}">
+      <div style="font-size:19px;flex-shrink:0">${t.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:baseline;gap:7px;flex-wrap:wrap">
+          ${t.time ? `<span style="font-size:10.5px;font-weight:700;color:#fff;background:var(--brand);border-radius:5px;padding:2px 5px;white-space:nowrap">${t.time}</span>` : ''}
+          <span style="font-weight:600;font-size:14px">${t.title}</span>
+        </div>
+        <div class="muted" style="margin-top:2px;font-size:12px;line-height:1.55">${t.desc}</div>
+      </div>
+      ${isDone
+        ? '<span style="color:var(--good);font-size:17px;flex-shrink:0">✓</span>'
+        : `<button class="mini" style="white-space:nowrap;flex-shrink:0" onclick="quickAct('${t.act}','${t.focus||''}')">去完成</button>`}
+    </div>`;
+  }).join('');
+
+  const secOpts = SECTIONS.map(s=>`<option>${s}</option>`).join('');
+  const stuSecOpts = STUDY_SECTIONS.map(s=>`<option>${s}</option>`).join('');
+
+  const tgt = dailyTarget();
+  const qPct = tgt>0 ? Math.min(100, qToday/tgt*100) : 100;
+  const planMin = tl.reduce((a,b)=>a+b.min,0);
+  const hTarget = Math.max(2, Math.round(planMin/60));
+  const hPct = Math.min(100, hToday/hTarget*100);
 
   el.innerHTML = `
     <div class="card" style="text-align:center;background:linear-gradient(135deg,#3b5bdb,#5b7cfa);color:#fff">
       <div style="font-size:13px;opacity:.85">2027 福建省考 · 倒计时</div>
       <div style="font-size:44px;font-weight:700;line-height:1.2">${dl}<span style="font-size:16px"> 天</span></div>
-      <div style="font-size:12px;opacity:.85">目标：行测 ${settings.target_xingce} 分 · 申论 ${settings.target_shenlun} 分</div>
+      <div style="font-size:12px;opacity:.85">今天 ${qToday}/${tgt} 题 · ${hToday.toFixed(1)}h · ${dueList.length} 项复习</div>
     </div>
 
-    ${taskCard}
-
-    <div class="card">
-      <h2>今日艾宾浩斯复习 <span class="tag">${dueList.length} 项待复习</span></h2>
-      ${weakBox}
-    </div>
-
-    <div class="card">
-      <h2>快速记录今天的学习</h2>
-      <label>日期</label><input type="date" id="fLogDate" value="${todayStr()}">
-      <label>模块</label>
-      <select id="fLogSection">${SECTIONS.map(s=>`<option>${s}</option>`).join('')}</select>
-      <label>学了什么（内容）</label><input id="fLogContent" placeholder="如：资料分析-速算技巧">
-      <div class="row">
-        <div><label>时长(小时)</label><input id="fLogHours" type="number" step="0.5" min="0" value="1"></div>
-        <div><label>正确率(%)</label><input id="fLogAcc" type="number" min="0" max="100" placeholder="可选"></div>
+    <div class="card" style="border-top:3px solid #22a06b">
+      <h2>📊 今日总览</h2>
+      <div style="display:flex;gap:10px;margin-bottom:10px">
+        <div style="flex:1;background:#eef2ff;border:1.5px solid #c5d2ff;border-radius:12px;padding:10px;text-align:center">
+          <div style="font-size:11px;color:var(--sub)">行测刷题</div>
+          <div style="font-size:22px;font-weight:800;color:var(--brand);line-height:1.3">${qToday}<span style="font-size:13px;color:var(--sub)">/${tgt}</span></div>
+          <div class="bar" style="margin:0;height:6px"><i style="width:${qPct}%;background:linear-gradient(90deg,#3b5bdb,#6a8bff)"></i></div>
+        </div>
+        <div style="flex:1;background:#eaf7f0;border:1.5px solid #b7e4c8;border-radius:12px;padding:10px;text-align:center">
+          <div style="font-size:11px;color:var(--sub)">学习时长</div>
+          <div style="font-size:22px;font-weight:800;color:#22a06b;line-height:1.3">${hToday.toFixed(1)}<span style="font-size:13px;color:var(--sub)">/${hTarget}h</span></div>
+          <div class="bar" style="margin:0;height:6px"><i style="width:${hPct}%;background:linear-gradient(90deg,#22a06b,#34bd86)"></i></div>
+        </div>
+        <div style="flex:1;background:#fff4e6;border:1.5px solid #ffd8a8;border-radius:12px;padding:10px;text-align:center">
+          <div style="font-size:11px;color:var(--sub)">待复习</div>
+          <div style="font-size:22px;font-weight:800;color:#e8890c;line-height:1.3">${dueList.length}<span style="font-size:13px;color:var(--sub)">项</span></div>
+          <div class="bar" style="margin:0;height:6px"><i style="width:${dueList.length?100:0}%;background:linear-gradient(90deg,#f0a020,#ffc46b)"></i></div>
+        </div>
       </div>
-      <label>做题数量（道）</label><input id="fLogCount" type="number" min="0" placeholder="行测填数量，申论小题填数量，大作文填1">
-      <button class="block" onclick="submitLog()">保存记录</button>
+    </div>
+
+    <div class="card" style="border-top:3px solid #e8890c">
+      <h2>⏰ 今日作息与作战清单 <span class="tag">${tasks.length - doneCount} 件待完成</span></h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <span style="font-size:11.5px;background:#fff4e6;border:1px solid #ffd8a8;border-radius:8px;padding:4px 8px">🌅 晨读 ${r.readStart}-${r.readEnd}</span>
+        <span style="font-size:11.5px;background:#eef2ff;border:1px solid #c5d2ff;border-radius:8px;padding:4px 8px">🌤 上午 ${r.amStart} 起</span>
+        <span style="font-size:11.5px;background:#eef2ff;border:1px solid #c5d2ff;border-radius:8px;padding:4px 8px">🌇 下午 ${r.pmStart} 起</span>
+        <span style="font-size:11.5px;background:#eaf7f0;border:1px solid #b7e4c8;border-radius:8px;padding:4px 8px">🌙 晚间 ${r.eveStart}-${r.eveEnd}</span>
+        <span style="font-size:11.5px;background:#f4f6fb;border:1px solid var(--line);border-radius:8px;padding:4px 8px">计划总时长 ${(totalPlanMin/60).toFixed(1)}h</span>
+        ${shifted ? `<span style="font-size:11.5px;background:#f3e8ff;border:1px solid #d9c2f0;border-radius:8px;padding:4px 8px">晚间延后半小时，晨读已提前</span>` : ''}
+      </div>
+      ${warnHtml}
+      ${taskHtml}
+    </div>
+
+    <div class="card" id="dueCard" style="border-top:3px solid #e8890c">
+      <h2>🔁 今日待复习 <span class="tag">${dueList.length} 项到期</span></h2>
+      ${dueList.length ? dueList.slice(0,8).map(k=>`
+        <div class="list-item">
+          <div class="t">${k.title} <span class="chip">${k.section}</span></div>
+          <div class="muted" style="margin-bottom:6px">已复习 ${k.review_count} 次 · 下次 ${k.next_review}</div>
+          <div style="display:flex;gap:6px">
+            <button class="mini good" onclick="reviewAction('${k.id}','easy')">记得住</button>
+            <button class="mini" onclick="reviewAction('${k.id}','hard')">有点模糊</button>
+            <button class="mini bad" onclick="reviewAction('${k.id}','forget')">忘了</button>
+          </div>
+        </div>`).join('') : '<p class="muted">今天没有到期的知识点，休息一下或提前录入新知识点。</p>'}
+      ${dueList.length>8 ? `<p class="muted">还有 ${dueList.length-8} 项，去「学习」页查看完整队列。</p>` : ''}
     </div>
 
     <div class="card">
-      <h2>本周学习时长 <span class="tag">近7天</span></h2>
-      ${weekBars}
+      <h2>⚡ 快速打卡 <span class="tag">展开填写</span></h2>
+      <div id="quickFold" style="display:none">
+        <label>记刷题（推荐优先）</label>
+        <div class="row">
+          <select id="fDriSection" style="flex:1.2">${secOpts}</select>
+          <input id="fDriCount" type="number" min="0" placeholder="几道" style="flex:1">
+        </div>
+        <div class="row" style="margin-top:6px">
+          <input id="fDriAcc" type="number" min="0" max="100" placeholder="正确率%(可选)" style="flex:1">
+          <button class="mini good" style="flex:0.6" onclick="submitDrillLog()">记刷题</button>
+        </div>
+        <label style="margin-top:10px">记学习（看课/看书）</label>
+        <div class="row">
+          <select id="fStuSection" style="flex:1.2">${stuSecOpts}</select>
+          <input id="fStuHours" type="number" step="0.5" min="0" placeholder="几小时" style="flex:1" value="1">
+        </div>
+        <div style="margin-top:6px">
+          <input id="fStuContent" placeholder="学了什么（可选）" style="margin-bottom:6px">
+          <button class="mini" style="width:100%" onclick="submitStudyLog()">记学习</button>
+        </div>
+      </div>
+      <button class="ghost block" style="margin-top:0" onclick="document.getElementById('quickFold').style.display=document.getElementById('quickFold').style.display==='none'?'block':'none'">展开/收起填写表单</button>
     </div>
 
     <div class="card">
-      <h2>动态学习建议</h2>
+      <h2>📊 本周节奏 <span class="tag">近7天</span></h2>
+      <div class="legend">
+        <span><i style="background:linear-gradient(90deg,#22a06b,#34bd86)"></i>学习h</span>
+        <span><i style="background:linear-gradient(90deg,#3b5bdb,#6a8bff)"></i>刷题道</span>
+        <span style="margin-left:auto">申论小题 ${xtWeek}/10 · 大作文 ${zwWeek}/1</span>
+      </div>
+      ${weekBarsSimple()}
+    </div>
+
+    <div class="card">
+      <h2>💡 学习诊断与目标差距</h2>
       ${renderAdvice()}
     </div>`;
+}
+
+function weekBarsSimple(){
+  const weekData = [];
+  for(let i=6;i>=0;i--){
+    const d = todayStr(-i);
+    const rows = logs.filter(l=>l.log_date===d);
+    weekData.push({
+      d,
+      h: rows.reduce((a,l)=>a+(Number(l.hours)||0),0),
+      q: rows.reduce((a,l)=>a+(Number(l.question_count)||0),0),
+    });
+  }
+  const maxH = Math.max(1, ...weekData.map(x=>x.h));
+  const maxQ = Math.max(1, ...weekData.map(x=>x.q));
+  return weekData.map(x=>{
+    const isToday = x.d === todayStr();
+    return `
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+      <span style="width:34px;font-size:11px;color:${isToday?'var(--brand)':'var(--sub)'};font-weight:${isToday?'700':'400'}">${x.d.slice(5)}</span>
+      <div style="flex:1">
+        <div class="bar" style="margin:0 0 3px;height:6px"><i style="width:${Math.max(x.h>0?4:0, x.h/maxH*100)}%;background:linear-gradient(90deg,#22a06b,#34bd86)"></i></div>
+        <div class="bar" style="margin:0;height:6px"><i style="width:${Math.max(x.q>0?4:0, x.q/maxQ*100)}%;background:linear-gradient(90deg,#3b5bdb,#6a8bff)"></i></div>
+      </div>
+      <span style="width:60px;font-size:10px;text-align:right;color:var(--sub)">${x.h>0?x.h.toFixed(1)+'h':''} ${x.q>0?x.q+'道':''}</span>
+    </div>`;
+  }).join('');
+}
+
+function quickAct(act, focus){
+  if(act==='goReview'){ switchTab('home'); scrollToReview(); }
+  else if(act==='goWrong'){ switchTab('wrong'); }
+  else if(act==='goRead'){ logMorningRead(); }
+  else if(act==='goMock'){ switchTab('mock'); }
+  else if(act==='goDrill'){ switchTab('home'); openFold(); if(focus){ const s=$('fDriSection'); if(s){ [...s.options].forEach((o,i)=>{ if(o.value===focus) s.selectedIndex=i; }); } } }
+  else if(act==='goXunti'){ switchTab('home'); openFold(); const s=$('fDriSection'); if(s){ [...s.options].forEach((o,i)=>{ if(o.value==='申论小题') s.selectedIndex=i; }); } }
+  else if(act==='goZuowen'){ switchTab('home'); openFold(); const s=$('fDriSection'); if(s){ [...s.options].forEach((o,i)=>{ if(o.value==='大作文') s.selectedIndex=i; }); } }
+  else if(act==='done'){ toast('今日目标已达成，棒！'); }
+}
+// 晨读一键打卡：30 分钟记入学习日志「晨读背诵」
+async function logMorningRead(){
+  const dow = new Date().getDay();
+  const topic = READ_TOPICS[dow];
+  const r = DAY_ROUTINE[dow];
+  const today = todayStr();
+  if(logs.some(l=>l.log_date===today && l.section==='晨读背诵')){ toast('今天晨读已记录过了'); return; }
+  const row = {
+    user_id: ME, log_date: today, section: '晨读背诵',
+    content: `${r.readStart}-${r.readEnd} ${topic.t}`,
+    hours: 0.5, accuracy: null, question_count: 0,
+  };
+  const { error } = await sb.from('study_logs').insert(row);
+  if(error){ toast(error.message); return; }
+  toast('晨读已打卡 0.5h');
+  await loadAll();
+}
+function openFold(){ $('quickFold').style.display='block'; }
+function scrollToReview(){ const c=$('dueCard'); if(c) c.scrollIntoView({behavior:'smooth'}); }
+function switchTab(name){
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on', x.dataset.tab===name));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.id==='tab-'+name));
+  window.scrollTo({top:0, behavior:'smooth'});
 }
 
 function sectionAccuracy(){
@@ -305,48 +746,98 @@ function sectionAccuracy(){
 
 function renderAdvice(){
   const acc = sectionAccuracy();
-  const weights = SECTIONS.map(s=>{
-    const base = BASE_WEIGHT[s] || 5;
-    const data = acc[s]!=null ? (100 - acc[s]) / 10 : 0;
-    return { s, w: Math.max(base, data) };
-  });
-  const totalW = weights.reduce((a,b)=>a+b.w, 0);
-  const dayMin = 180;
-  const rows = weights.sort((a,b)=>b.w-a.w).map(o=>{
-    const min = Math.round(dayMin * o.w / totalW);
-    const accTxt = acc[o.s]!=null ? ` · 近30天正确率 ${acc[o.s]}%` : ' · 暂无数据(按初始薄弱度)';
-    return `
-      <div>
-        <div style="display:flex;justify-content:space-between;font-size:13px">
-          <span>${o.s}${accTxt}</span><span style="color:var(--brand);font-weight:600">${min}分钟/天</span>
-        </div>
-        <div class="bar"><i style="width:${(o.w/totalW*100).toFixed(0)}%"></i></div>
-      </div>`;
-  }).join('');
+  const openWrong = {};
+  wrongs.filter(w=>w.status==='open').forEach(w=>{ openWrong[w.section] = (openWrong[w.section]||0)+1; });
+  const dayType = getDayType();
+
   const xc = mocks.filter(m=>m.subject==='行测').pop();
   const sl = mocks.filter(m=>m.subject==='申论').pop();
-  const gap = `
-    <p class="muted" style="margin-top:6px">
-      ${xc ? `行测最近 ${xc.total_score} 分，距目标 ${(settings.target_xingce-xc.total_score).toFixed(1)} 分；` : '还没有行测模考成绩，建议尽快完成首次模考；'}
-      ${sl ? `申论最近 ${sl.total_score} 分，距目标 ${(settings.target_shenlun-sl.total_score).toFixed(1)} 分。` : '还没有申论模考成绩。'}
-      ${dueList.length ? `今日还有 <b style="color:var(--bad)">${dueList.length}</b> 项到期复习，优先清完。` : ''}
-    </p>`;
-  return rows + gap;
+
+  // 各模块正确率排名（只看行测模块）
+  const rank = SECTIONS.filter(s=>s!=='申论小题'&&s!=='大作文')
+    .map(s=>({ s, a: acc[s] }))
+    .filter(x=>x.a!=null)
+    .sort((a,b)=>a.a-b.a);
+
+  let insight = '';
+  if(rank.length){
+    const weak = rank[0];
+    insight += `
+      <div style="background:#fff4e6;border:1.5px solid #ffd8a8;border-radius:12px;padding:11px;margin-bottom:10px">
+        <div style="font-size:13px;font-weight:700;color:#c26a00;margin-bottom:5px">⚠️ 最弱模块：${weak.s}（正确率 ${weak.a}%）</div>
+        <div style="font-size:12.5px;line-height:1.75;color:var(--sub)">
+          <div>→ 已自动提高其题量权重，明天优先安排它。</div>
+          <div>→ 正确率 ${weak.a}% &lt; 60% 时，先看方法再刷题，别硬刷。</div>
+        </div>
+      </div>`;
+  } else {
+    insight += `
+      <div style="background:#eef2ff;border:1.5px solid #c5d2ff;border-radius:12px;padding:11px;margin-bottom:10px">
+        <div style="font-size:12.5px;color:var(--sub);line-height:1.7">
+          还没有正确率数据。<b>记刷题时填上正确率</b>，这里会给出各模块强弱排序并自动调整题量权重。
+        </div>
+      </div>`;
+  }
+
+  const wrongRank = SECTIONS.filter(s=>(openWrong[s]||0)>0)
+    .map(s=>({ s, n: openWrong[s] }))
+    .sort((a,b)=>b.n-a.n);
+  if(wrongRank.length){
+    insight += `
+      <div style="background:#ffeaea;border:1.5px solid #ffc9c9;border-radius:12px;padding:11px;margin-bottom:10px">
+        <div style="font-size:13px;font-weight:700;color:var(--bad);margin-bottom:5px">📕 错题积压</div>
+        <div style="font-size:12.5px;line-height:1.75;color:var(--sub)">
+          ${wrongRank.map(w=>`${w.s} <b style="color:var(--bad)">${w.n}</b> 道`).join(' · ')}
+          <div style="margin-top:3px">→ 先清掉积压最多的模块，胜率提升最快。</div>
+        </div>
+      </div>`;
+  }
+
+  insight += `
+    <div style="background:var(--bg);border-radius:12px;padding:11px;font-size:12.5px;line-height:1.8;color:var(--sub)">
+      <div style="font-weight:600;color:var(--ink);margin-bottom:3px">📌 目标差距</div>
+      <div>${xc ? `行测最近 <b>${xc.total_score}</b> 分，距 75 分还差 <b style="color:var(--bad)">${(settings.target_xingce-xc.total_score).toFixed(1)}</b> 分` : '尚无行测模考成绩，周六先摸一次底'}</div>
+      <div>${sl ? `申论最近 <b>${sl.total_score}</b> 分，距 70 分还差 <b style="color:var(--bad)">${(settings.target_shenlun-sl.total_score).toFixed(1)}</b> 分` : '尚无申论模考成绩'}</div>
+      <div style="margin-top:5px;border-top:1px dashed #d8dbe6;padding-top:5px">
+        本周申论进度：小题 <b style="color:${taskProgress().xtWeek>=10?'var(--good)':'var(--bad)'}">${taskProgress().xtWeek}/10</b> 道，大作文 <b style="color:${taskProgress().zwWeek>=1?'var(--good)':'var(--bad)'}">${taskProgress().zwWeek}/1</b> 篇${dayType==='mock'?' · 今天模考，周日复盘':''}
+      </div>
+    </div>`;
+
+  return insight;
 }
 
-async function submitLog(){
+function v(id){ const e=$(id); return e?e.value:''; }
+
+async function submitStudyLog(){
   const row = {
     user_id: ME,
-    log_date: $('fLogDate').value,
-    section: $('fLogSection').value,
-    content: $('fLogContent').value.trim(),
-    hours: Number($('fLogHours').value)||0,
-    accuracy: $('fLogAcc').value==='' ? null : Number($('fLogAcc').value),
-    question_count: Number($('fLogCount').value)||0,
+    log_date: v('fStuDate') || todayStr(),
+    section: v('fStuSection'),
+    content: v('fStuContent').trim() || '学习：' + v('fStuSection'),
+    hours: Number(v('fStuHours'))||0,
+    accuracy: v('fStuAcc')==='' ? null : Number(v('fStuAcc')),
+    question_count: 0,
   };
   const { error } = await sb.from('study_logs').insert(row);
   if(error){ toast(error.message); return; }
-  toast('已保存');
+  toast('学习已记录');
+  await loadAll();
+}
+
+async function submitDrillLog(){
+  const row = {
+    user_id: ME,
+    log_date: v('fDriDate') || todayStr(),
+    section: v('fDriSection'),
+    content: '刷题',
+    hours: v('fDriHours')==='' ? 0 : Number(v('fDriHours')),
+    accuracy: v('fDriAcc')==='' ? null : Number(v('fDriAcc')),
+    question_count: Number(v('fDriCount'))||0,
+  };
+  if(!row.question_count){ toast('请填写做题数量'); return; }
+  const { error } = await sb.from('study_logs').insert(row);
+  if(error){ toast(error.message); return; }
+  toast(`已记 ${row.question_count} 道，今日 ${taskProgress().qToday + row.question_count}/${dailyTarget()}`);
   await loadAll();
 }
 
@@ -388,8 +879,13 @@ function renderStudy(){
     </div>`).join('') || '<p class="muted">还没有录入知识点，在下方添加，系统会自动按艾宾浩斯曲线排复习。</p>';
   const logRows = logs.slice(0,15).map(l=>`
     <div class="list-item">
-      <div class="t">${l.content || l.section} <span class="chip">${l.section}</span></div>
-      <div class="muted">${l.log_date} · ${Number(l.hours)} 小时${Number(l.question_count)>0 ? ' · '+Number(l.question_count)+' 道' : ''}${l.accuracy!=null ? ' · 正确率 '+l.accuracy+'%' : ''}</div>
+      <div style="display:flex;align-items:flex-start;gap:8px">
+        <div style="flex:1">
+          <div class="t">${l.content || l.section} <span class="chip">${l.section}</span></div>
+          <div class="muted">${l.log_date} · ${Number(l.hours)} 小时${Number(l.question_count)>0 ? ' · '+Number(l.question_count)+' 道' : ''}${l.accuracy!=null ? ' · 正确率 '+l.accuracy+'%' : ''}</div>
+        </div>
+        <button class="mini bad" style="white-space:nowrap;flex-shrink:0" onclick="delLog('${l.id}')">删除</button>
+      </div>
     </div>`).join('');
   el.innerHTML = `
     <div class="card">
@@ -442,6 +938,7 @@ function renderWrong(){
       ${w.analysis ? `<p class="muted" style="margin-top:6px">错因：${w.analysis}</p>` : ''}
       <div class="row" style="margin-top:8px">
         <button class="mini ghost" onclick="cycleWrong('${w.id}')">切换状态</button>
+        <button class="mini ghost" onclick="openAiReview('${w.id}')">🤖 AI复盘</button>
         <button class="mini bad" onclick="delWrong('${w.id}')">删除</button>
       </div>
     </div>`).join('') || '<p class="muted">还没有错题，拍下题目照片上传吧。</p>';
@@ -460,11 +957,116 @@ function renderWrong(){
     <div class="card">
       <h2>错题本 <span class="tag">${list.length} 题</span></h2>
       <div>${chips}</div>
+      <button class="ghost block" style="margin:0 0 10px" onclick="exportWrongMd()">📤 导出${wrongFilter==='all'?'全部':'「'+wrongFilter+'」'}错题（Markdown）</button>
       ${rows}
     </div>`;
 }
 
 function setWrongFilter(s){ wrongFilter = s; renderWrong(); }
+
+let aiState = { wid:null, cat:0, idx:-1 };
+
+function openAiReview(wid){
+  aiState = { wid, cat:0, idx:-1 };
+  renderAiModal();
+}
+function closeAiReview(){ const m = $('aimodal'); if(m) m.remove(); }
+
+function renderAiModal(){
+  const w = wrongs.find(x=>x.id===aiState.wid);
+  if(!w){ closeAiReview(); toast('错题不存在或已删除'); return; }
+  let old = $('aimodal'); if(old) old.remove();
+  const mask = document.createElement('div');
+  mask.className = 'aimask'; mask.id = 'aimodal';
+  const catBtns = AI_PROMPT_GROUPS.map((g,gi)=>
+    `<button class="acat-btn ${aiState.cat===gi?'on':''}" onclick="aiSetCat(${gi})">${g.icon} ${g.name}</button>`).join('');
+  const items = AI_PROMPT_GROUPS[aiState.cat].items.map((it,ii)=>{
+    const no = aiState.cat*6 + ii + 1;
+    return `<button class="aitem ${aiState.idx===ii?'on':''}" onclick="aiPick(${ii})"><span class="n">${String(no).padStart(2,'0')}</span>${it.t}</button>`;
+  }).join('');
+  const picked = aiState.idx >= 0 ? AI_PROMPT_GROUPS[aiState.cat].items[aiState.idx] : null;
+  mask.innerHTML = `
+    <div class="aimodal" onclick="event.stopPropagation()">
+      <h3>🤖 错题 AI 复盘指令</h3>
+      <div class="asub">${w.subject} · ${w.section}｜选自《考公AI使用指令合集：行测错题与复盘篇》30 条</div>
+      <div class="aicat">${catBtns}</div>
+      <div class="alist">${items}</div>
+      ${picked ? `<div class="apreview">
+        <label>复制前可先替换【】中的占位，再粘贴给 AI</label>
+        <textarea id="aiText">${buildAiText(w, picked)}</textarea>
+        <div class="row">
+          <button class="mini" style="flex:1" onclick="copyAiText()">📋 一键复制并粘贴到 AI</button>
+          <button class="mini ghost" onclick="closeAiReview()">关闭</button>
+        </div>
+      </div>` : `<div class="row" style="justify-content:space-between;margin-top:10px">
+          <span class="muted" style="font-size:12px">← 先选一条指令</span>
+          <button class="mini ghost" onclick="closeAiReview()">关闭</button>
+        </div>`}
+    </div>`;
+  mask.onclick = closeAiReview;
+  document.body.appendChild(mask);
+}
+
+function aiSetCat(gi){ aiState.cat = gi; aiState.idx = -1; renderAiModal(); }
+
+function aiPick(ii){ aiState.idx = ii; renderAiModal(); }
+
+function buildAiText(w, picked){
+  let mat = '\n\n【我的错题材料】\n';
+  mat += `模块：${w.section}\n`;
+  mat += w.stem ? `题目：${w.stem}\n` : '题目：见错题照片（把题目拍照内容描述给 AI）\n';
+  mat += w.analysis ? `我的错因/当时思路：${w.analysis}\n` : '我的错因/当时思路：（没记录，补一句真实想法再发）\n';
+  return picked.p + mat;
+}
+
+async function copyAiText(){
+  const txt = $('aiText').value;
+  try { await navigator.clipboard.writeText(txt); }
+  catch(e){
+    const ta = $('aiText'); ta.select();
+    document.execCommand('copy');
+  }
+  toast('已复制，去 AI 工具里粘贴吧');
+}
+
+async function exportWrongMd(){
+  const list = wrongs.filter(w=>w.status!=='mastered');
+  if(!list.length){ toast('没有可导出的错题'); return; }
+  const bySection = {};
+  list.forEach(w=>{ (bySection[w.section] = bySection[w.section] || []).push(w); });
+  const sections = wrongFilter==='all' ? Object.keys(bySection) : (bySection[wrongFilter] ? [wrongFilter] : []);
+  if(!sections.length){ toast('该模块没有错题'); return; }
+
+  // 私有桶的图片需要重新签发长有效期链接，否则导出后很快失效
+  const paths = list.filter(w=>w.image_path).map(w=>w.image_path);
+  const urlMap = {};
+  if(paths.length){
+    const { data } = await sb.storage.from('wrong-questions').createSignedUrls(paths, 60*60*24*30);
+    (data||[]).forEach(u=>{ urlMap[u.path] = u.signedUrl; });
+  }
+
+  const statusText = { open:'待攻克', mastering:'巩固中', mastered:'已掌握' };
+  let md = `# 错题本导出\n\n> 导出时间：${new Date().toLocaleString('zh-CN')} ｜ 共 ${list.filter(w=>sections.includes(w.section)).length} 题 ｜ 图片链接 30 天内有效\n`;
+  sections.forEach(sec=>{
+    md += `\n---\n\n## ${sec}（${bySection[sec].length} 题）\n\n`;
+    bySection[sec].forEach((w,i)=>{
+      md += `### ${i+1}. [${statusText[w.status]||w.status}] ${w.subject||''} · ${sec}\n\n`;
+      if(w.stem) md += `**题目**\n\n${w.stem}\n\n`;
+      const imgUrl = (w.image_path && urlMap[w.image_path]) || w.image_url;
+      if(imgUrl) md += `**题目图片**\n\n![题目 ${i+1}](${imgUrl})\n\n`;
+      if(w.analysis) md += `**错因 / 解析**\n\n${w.analysis}\n\n`;
+      md += `\`\`\`\n记录时间：${new Date(w.created_at).toLocaleString('zh-CN')}\n\`\`\`\n\n`;
+    });
+  });
+  const blob = new Blob([md], { type:'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `错题本_${wrongFilter==='all'?'全部':wrongFilter}_${todayStr()}.md`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast(`已导出 ${sections.length} 个模块的错题`);
+}
 
 async function submitWrong(){
   const file = $('fWqImg').files[0];
@@ -499,6 +1101,17 @@ async function delWrong(id){
   const w = wrongs.find(x=>x.id===id);
   if(w.image_path){ await sb.storage.from('wrong-questions').remove([w.image_path]); }
   await sb.from('wrong_questions').delete().eq('id',id);
+  await loadAll();
+}
+
+async function delLog(id){
+  const l = logs.find(x=>x.id===id);
+  if(!l) return;
+  const ok = confirm(`确定删除这条记录吗？\n${l.log_date} · ${l.section} · ${Number(l.hours)}小时${Number(l.question_count)>0?' · '+Number(l.question_count)+'道':''}`);
+  if(!ok) return;
+  const { error } = await sb.from('study_logs').delete().eq('id',id);
+  if(error){ toast(error.message); return; }
+  toast('已删除');
   await loadAll();
 }
 
